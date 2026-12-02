@@ -1,4 +1,4 @@
-// SleepNote — helpers for normalizing the per-day mood score (1–10).
+// SleepNote — helpers for normalizing the mood score (1–10) typed into a slot.
 
 // Lowest and highest accepted mood score.
 export const MoodMin = 1

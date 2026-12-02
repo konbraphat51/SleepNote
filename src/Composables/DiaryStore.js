@@ -57,6 +57,8 @@ const state = reactive({
   activeTool: { kind: 'state', value: SlotState.Sleep },
   // UI-only (not persisted): whether touch drags paint instead of scrolling.
   touchDragPaint: false,
+  // UI-only (not persisted): the score the Mood tool writes into a slot.
+  moodScore: 5,
   diary: loadDiary(),
   notice: null,
   canUndo: false,
@@ -216,19 +218,25 @@ function setNote(year, monthIndex, day, text) {
   saveDiary()
 }
 
-// Read the mood score (1–10) for one day, or null when unset.
-function getMood(year, monthIndex, day) {
-  return state.diary.months[formatMonthKey(year, monthIndex)]?.moods?.[String(day)] ?? null
+// Key of one slot inside a month's `moods` map.
+function moodKey(day, slotIndex) {
+  return `${day}-${slotIndex}`
 }
 
-// Write (or clear with null) the mood score for one day and persist.
-function setMood(year, monthIndex, day, score) {
+// Read the mood score (1–10) of one slot, or null when unset.
+function getMoodAt(year, monthIndex, day, slotIndex) {
+  const month = state.diary.months[formatMonthKey(year, monthIndex)]
+  return month?.moods?.[moodKey(day, slotIndex)] ?? null
+}
+
+// Write (or clear with null) the mood score of one slot and persist.
+function setMoodAt(year, monthIndex, day, slotIndex, score) {
   markDirty()
   const month = getMonthData(year, monthIndex)
   if (!month.moods) month.moods = {}
-  const dayKey = String(day)
-  if (score === null || score === undefined) delete month.moods[dayKey]
-  else month.moods[dayKey] = score
+  const key = moodKey(day, slotIndex)
+  if (score === null || score === undefined) delete month.moods[key]
+  else month.moods[key] = score
   saveDiary()
 }
 
@@ -271,11 +279,20 @@ function toggleIconAt(year, monthIndex, day, slotIndex, iconType) {
   return index < 0
 }
 
+// Write the current mood score to a slot; writing the same score again clears it.
+function applyMood(year, monthIndex, day, slotIndex) {
+  if (state.moodScore === null) return
+  const isSame = getMoodAt(year, monthIndex, day, slotIndex) === state.moodScore
+  setMoodAt(year, monthIndex, day, slotIndex, isSame ? null : state.moodScore)
+}
+
 // Apply the active tool to a single slot.
 function applyActiveTool(year, monthIndex, day, slotIndex) {
   const tool = state.activeTool
   if (tool.kind === 'icon') {
     toggleIconAt(year, monthIndex, day, slotIndex, tool.value)
+  } else if (tool.kind === 'mood') {
+    applyMood(year, monthIndex, day, slotIndex)
   } else {
     setSlotState(year, monthIndex, day, slotIndex, tool.value)
   }
@@ -345,6 +362,12 @@ function setActiveTool(kind, value) {
   state.activeTool = { kind, value }
 }
 
+// Set the mood score to write and switch to the Mood tool.
+function setMoodScore(score) {
+  state.moodScore = score
+  state.activeTool = { kind: 'mood', value: null }
+}
+
 // Toggle touch drag-painting; when off, touch gestures scroll the board instead.
 function toggleTouchDragPaint() {
   state.touchDragPaint = !state.touchDragPaint
@@ -387,8 +410,8 @@ export function useDiaryStore() {
     setSlotState,
     getNote,
     setNote,
-    getMood,
-    setMood,
+    getMoodAt,
+    setMoodScore,
     getCustomLabel,
     setCustomLabel,
     getIconsAt,

@@ -8,20 +8,18 @@ import { useI18n } from '../I18n/useI18n.js'
 import { SlotsPerDay } from '../Constants/DiaryConstants.js'
 import { formatSlotTime, formatDuration, getWeekday } from '../Utils/TimeUtil.js'
 import SlotCell from './SlotCell.vue'
-import MoodInput from './MoodInput.vue'
 
 export default {
   name: 'DayFocus',
-  components: { SlotCell, MoodInput },
+  components: { SlotCell },
   setup() {
     const {
       state,
       getSlotState,
       getIconsAt,
+      getMoodAt,
       getNote,
       setNote,
-      getMood,
-      setMood,
       getSleepMinutes,
       shiftFocusDay,
     } = useDiaryStore()
@@ -44,11 +42,6 @@ export default {
       setNote(state.viewYear, state.viewMonth, state.focusDay, event.target.value)
     }
 
-    // Persist the mood score for the focused day.
-    function onMoodUpdate(score) {
-      setMood(state.viewYear, state.viewMonth, state.focusDay, score)
-    }
-
     return {
       state,
       t,
@@ -58,9 +51,8 @@ export default {
       formatSlotTime,
       getSlotState,
       getIconsAt,
+      getMoodAt,
       getNote,
-      getMood,
-      onMoodUpdate,
       onNoteInput,
       shiftFocusDay,
       onPointerDown: gesture.onPointerDown,
@@ -84,13 +76,6 @@ export default {
 
     <div class="day-focus__meta">
       <span class="day-focus__total">{{ t('sleepTotalHeader') }} {{ sleepTotal }}</span>
-      <label class="day-focus__mood">
-        <span>{{ t('moodHeader') }}</span>
-        <MoodInput
-          :score="getMood(state.viewYear, state.viewMonth, state.focusDay)"
-          @update="onMoodUpdate"
-        />
-      </label>
       <input
         class="day-focus__note"
         type="text"
@@ -124,6 +109,7 @@ export default {
           :slot="slotIndex"
           :state="getSlotState(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
           :icons="getIconsAt(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
+          :mood="getMoodAt(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
         />
       </div>
     </div>
@@ -172,24 +158,6 @@ export default {
   font-size: 0.9rem;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.day-focus__mood {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
-}
-
-.day-focus__mood :deep(.mood-input) {
-  width: 44px;
-  height: 40px;
-  font-size: 16px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
 }
 
 /* 16px so iOS does not zoom when the note is focused. */
@@ -247,6 +215,10 @@ export default {
   height: 100%;
   border-right: none;
   border-bottom: none;
+}
+
+:deep(.slot-cell__mood) {
+  font-size: 0.85rem;
 }
 
 :deep(.slot-cell__icon) {

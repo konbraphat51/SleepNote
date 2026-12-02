@@ -6,8 +6,7 @@
 App.vue
 ├── DiaryToolbar.vue   — month navigation, paint tools, icons, JSON/PDF, language toggle
 ├── MonthGrid.vue      — month board (hour header + day rows); handles drag-paint and tooltip
-│   └── DayRow.vue     — one day: date label + sleep total (HH:MM) + mood score + 48 slot cells
-│       ├── MoodInput.vue — one-cell mood score (1–10), also used by DayFocus
+│   └── DayRow.vue     — one day: date label + sleep total (HH:MM) + 48 slot cells
 │       └── SlotCell.vue — one 30-minute slot: fill pattern + optional icons
 ├── DayFocus.vue       — single-day view: 48 time-labelled slots as a tall list (shown instead of MonthGrid in Day mode)
 └── DiaryLegend.vue    — legend of fill patterns and icons
@@ -26,7 +25,7 @@ The whole diary is a single JSON document, serialized to a cookie and to exporte
       "slots": { "5": "..SSSSAAD...SSSS..." },
       "icons": [ { "day": 5, "slot": 8, "type": "medication" } ],
       "notes": { "5": "Caffeine at 15:00" },
-      "moods": { "5": 7 }
+      "moods": { "5-8": 7 }
     }
   }
 }
@@ -38,7 +37,7 @@ The whole diary is a single JSON document, serialized to a cookie and to exporte
 - `slots` — keyed by the day number as a string; each value is a 48-character row, one character per 30-minute slot.
 - `icons` — array of `{ day, slot, type }`; `type` is `medication`, `meal`, or `coffee`.
 - `notes` — keyed by the day number as a string; each value is a single-line free-text remark (optional; older documents omit it).
-- `moods` — keyed by the day number as a string; each value is an integer mood score from 1 to 10 (optional; older documents omit it).
+- `moods` — keyed by `"day-slot"` (e.g. `"5-8"`); each value is an integer mood score from 1 to 10 written in that slot, shown on top of the fill (optional; older documents omit it).
 
 Slot characters (`DiaryConstants`):
 
@@ -73,7 +72,7 @@ Persistence: every mutation calls `saveDiary()`, which debounces (300 ms) a writ
 - **Right-click erase** — a `contextmenu` (right-click) on a painted slot clears its fill (`setSlotState` to `Empty`), mirroring the eraser tool; the native context menu is suppressed on the board.
 - **Icon toggle** — with an icon tool active, clicking a slot calls `toggleIconAt`, which adds the icon if absent and removes it if present.
 - **Sleep total** — each `DayRow` counts its own `S` (sleep) slots and shows the sum as `HH:MM` in the column after the day label. It is computed from the store on every change, so it updates while painting and on undo/redo. Only the fixed sleep fill counts; awake-in-bed, sleepiness, forgot and custom fills do not.
-- **Mood score** — `MoodInput` is a one-cell text input (numeric keypad on phones) in the column after the sleep total, also shown in Day mode. `MoodUtil.parseMood` normalizes input: digits only, `0` becomes `10`, and a value over 10 keeps the last typed digit. An empty field clears the score (`DiaryStore.setMood`).
+- **Mood score** — the toolbar's Mood tool has a numeric field; typing a score selects the tool, and clicking a slot writes that score (`DiaryStore.setMoodAt`), shown as a number inside the slot. Like icons it applies on a single click (no drag), and clicking a slot that already has the same score clears it. `MoodUtil.parseMood` normalizes input: digits only, `0` becomes `10`, and a value over 10 keeps the last typed digit. The score to write (`state.moodScore`) is UI-only.
 - **Tooltip and hover crosshair** — on `pointermove`, `MonthGrid` resolves the hovered cell with `document.elementFromPoint` and shows a tooltip such as `11/5 (Wed) 04:00`; the hovered cell's row and column are lightly highlighted (`slot-cell--highlight`) by passing the hovered day/slot down to `DayRow` / `SlotCell`.
 - **Undo / Redo** — the store keeps a snapshot history (`past` / `future` stacks); mutations within 500 ms (a drag) coalesce into a single undo step. Toolbar buttons and Ctrl+Z / Ctrl+Shift+Z trigger undo/redo.
 

@@ -33,6 +33,7 @@ export default {
     <span v-for="fill in customFills" :key="fill.key" class="legend__item">
       <span class="swatch" :class="`fill-${fill.key}`"></span>{{ fill.label }}
     </span>
+    <span class="legend__item"><strong>1–10</strong>{{ t('legendMood') }}</span>
     <span class="legend__item">
       <svg viewBox="0 0 24 24" class="legend__icon" aria-hidden="true">
         <rect x="2" y="9" width="20" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="2" />

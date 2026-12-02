@@ -22,7 +22,7 @@ export function usePaintGesture() {
   // Touch tap waiting for pointerup; cancelled if the browser starts scrolling instead.
   let pendingTap = null
 
-  // Start a tap, an icon toggle, or a drag stroke under the pointer.
+  // Start a tap, an icon/mood write, or a drag stroke under the pointer.
   function onPointerDown(event) {
     if (event.button !== 0) return
     const cell = cellAt(event.clientX, event.clientY)
@@ -32,7 +32,7 @@ export function usePaintGesture() {
       pendingTap = cell
       return
     }
-    if (state.activeTool.kind === 'icon') {
+    if (state.activeTool.kind !== 'state') {
       applyActiveTool(state.viewYear, state.viewMonth, cell.day, cell.slot)
       return
     }
@@ -45,7 +45,7 @@ export function usePaintGesture() {
   function onPointerMove(event) {
     const cell = cellAt(event.clientX, event.clientY)
     if (!cell) return null
-    if (painting.value && state.activeTool.kind !== 'icon' && cell.day === paintDay) {
+    if (painting.value && state.activeTool.kind === 'state' && cell.day === paintDay) {
       applyActiveTool(state.viewYear, state.viewMonth, cell.day, cell.slot)
     }
     return cell

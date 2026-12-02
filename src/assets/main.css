@@ -68,7 +68,6 @@ button {
 
   --diary-label-col: 3rem;
   --diary-total-col: 3.4rem;
-  --diary-mood-col: 2.4rem;
   --diary-cols: 48;
   --diary-notes-col: 9rem;
   --diary-line-soft: var(--color-grid-soft); /* 30-minute sub-division (light) */
@@ -231,7 +230,7 @@ button {
 .diary-row {
   display: grid;
   grid-template-columns:
-    var(--diary-label-col) var(--diary-total-col) var(--diary-mood-col) repeat(var(--diary-cols), minmax(16px, 1fr))
+    var(--diary-label-col) var(--diary-total-col) repeat(var(--diary-cols), minmax(16px, 1fr))
     var(--diary-notes-col);
 }
 
@@ -269,27 +268,6 @@ button {
   font-size: 0.62rem;
   color: var(--color-text-muted);
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-/* Per-day mood score (1–10), pinned after the sleep total. */
-.diary-mood {
-  position: sticky;
-  left: calc(var(--diary-label-col) + var(--diary-total-col));
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  font-size: 0.7rem;
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border-soft);
-}
-
-.diary-mood--head {
-  font-size: 0.62rem;
-  color: var(--color-text-muted);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -344,6 +322,24 @@ button {
   pointer-events: none;
 }
 
+.slot-cell__mood {
+  position: relative;
+  z-index: 1;
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--color-icon);
+  /* Keeps the digits legible over dark or patterned fills. */
+  text-shadow: 0 0 2px var(--color-surface), 0 0 2px var(--color-surface), 0 0 3px var(--color-surface);
+  pointer-events: none;
+}
+
+.fill-sleep .slot-cell__mood {
+  color: var(--color-surface);
+  text-shadow: none;
+}
+
 .slot-cell__icon {
   width: 12px;
   height: 12px;
@@ -386,7 +382,6 @@ button {
   :root {
     --diary-label-col: 2.4rem;
     --diary-total-col: 2.8rem;
-    --diary-mood-col: 2.2rem;
     --diary-notes-col: 6.5rem;
   }
 
@@ -430,7 +425,7 @@ button {
 
   .diary-row {
     grid-template-columns:
-      var(--diary-label-col) var(--diary-total-col) var(--diary-mood-col) repeat(var(--diary-cols), minmax(0, 1fr))
+      var(--diary-label-col) var(--diary-total-col) repeat(var(--diary-cols), minmax(0, 1fr))
       var(--diary-notes-col);
   }
 
