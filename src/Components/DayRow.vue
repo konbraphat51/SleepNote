@@ -7,11 +7,10 @@ import { useI18n } from '../I18n/useI18n.js'
 import { SlotsPerDay } from '../Constants/DiaryConstants.js'
 import { getWeekday, formatDuration } from '../Utils/TimeUtil.js'
 import SlotCell from './SlotCell.vue'
-import MoodInput from './MoodInput.vue'
 
 export default {
   name: 'DayRow',
-  components: { SlotCell, MoodInput },
+  components: { SlotCell },
   props: {
     day: { type: Number, required: true },
     hoverDay: { type: Number, default: null },
@@ -24,8 +23,6 @@ export default {
       getIconsAt,
       getNote,
       setNote,
-      getMood,
-      setMood,
       getSleepMinutes,
       openDayView,
     } = useDiaryStore()
@@ -58,11 +55,6 @@ export default {
       setNote(state.viewYear, state.viewMonth, props.day, event.target.value)
     }
 
-    // Persist the mood score for this day.
-    function onMoodUpdate(score) {
-      setMood(state.viewYear, state.viewMonth, props.day, score)
-    }
-
     return {
       state,
       t,
@@ -75,8 +67,6 @@ export default {
       getSlotState,
       getIconsAt,
       getNote,
-      getMood,
-      onMoodUpdate,
       onNoteInput,
     }
   },
@@ -90,9 +80,6 @@ export default {
       <span class="day-row__weekday">{{ weekdayShort }}</span>
     </div>
     <div class="diary-total day-row__total">{{ sleepTotal }}</div>
-    <div class="diary-mood">
-      <MoodInput :score="getMood(state.viewYear, state.viewMonth, day)" @update="onMoodUpdate" />
-    </div>
     <SlotCell
       v-for="slotIndex in slotIndices"
       :key="slotIndex"
