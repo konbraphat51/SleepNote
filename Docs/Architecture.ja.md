@@ -24,7 +24,8 @@ App.vue
     "2026-11": {
       "slots": { "5": "..SSSSAAD...SSSS..." },
       "icons": [ { "day": 5, "slot": 8, "type": "medication" } ],
-      "notes": { "5": "15時にカフェイン" }
+      "notes": { "5": "15時にカフェイン" },
+      "moods": { "5": 7 }
     }
   }
 }
@@ -32,6 +33,7 @@ App.vue
 
 - `version` — スキーマのバージョン（現在 `1`）。
 - `customLabels` — カスタム塗り3種（`custom1`〜`custom3`）のユーザー定義名。キーが無ければローカライズ済みの既定名を使う（任意。古いデータには存在しない）。
+- `moods` — 日番号の文字列をキーとし、値は1〜10の整数の気分スコア（任意。古いデータには存在しない）。
 - `months` — `"YYYY-MM"`（`TimeUtil.formatMonthKey` が生成）をキーとする。
 - `slots` — 日番号の文字列をキーとし、値は48文字の行（30分スロットごとに1文字）。
 - `icons` — `{ day, slot, type }` の配列。`type` は `medication`、`meal`、または `coffee`。
