@@ -1,6 +1,6 @@
-# CLAUDE.md v1.3.0
+# CLAUDE.md v1.3.
 
-Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/2). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch.
+Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/2). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
 
 ## User Requests
 
@@ -51,9 +51,10 @@ def transcribe(
     return TranscriptionResult(transcriptions)
 ```
 
-- Prepare English and Japanese versions for all system documents.
+- Prepare English and Japanese versions for all documents for humans to read.
   - Make English version as the primary version, and Japanese version as the secondary version.
     - ex: `README.md` (English) and `README.ja.md` (Japanese)
+  - Documents only for AI agents does not require Japanese version.
 
 - For research notes (if ordered), only either language is allowed. Match with the language of the user prompt.
   - Files in `/ResearchNotes` created by Claude must start from `YYYYMMDD_` prefix.
@@ -64,6 +65,7 @@ def transcribe(
   - Set Angular Conventional commit message prefixes.
     - For update in `/ResearchNotes/`, set prefix as `resn:`
   - You are allowed to run `git commit` without user's permission. But do not `git push` without user's permission.
+    - But if you are in cloud environment (ex: Claude Code Cloud), you are always allowed to push. In this case, you must also create a PR in the GitHub repository.
 - If you use Python
   - Use `uv` for package management
   - Enable strict typing
@@ -130,6 +132,10 @@ export default {
 - Variable Names: lowerCamelCase
 - Property Names: lowerCamelCase
 - Enum Names: UpperCamelCase
+
+#### For Rust
+
+- File Name: snake_case
 
 ## Claude Notes
 
