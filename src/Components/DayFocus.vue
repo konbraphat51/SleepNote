@@ -17,6 +17,7 @@ export default {
       state,
       getSlotState,
       getIconsAt,
+      getMoodAt,
       getNote,
       setNote,
       getSleepMinutes,
@@ -50,6 +51,7 @@ export default {
       formatSlotTime,
       getSlotState,
       getIconsAt,
+      getMoodAt,
       getNote,
       onNoteInput,
       shiftFocusDay,
@@ -107,6 +109,7 @@ export default {
           :slot="slotIndex"
           :state="getSlotState(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
           :icons="getIconsAt(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
+          :mood="getMoodAt(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
         />
       </div>
     </div>
@@ -212,6 +215,10 @@ export default {
   height: 100%;
   border-right: none;
   border-bottom: none;
+}
+
+:deep(.slot-cell__mood) {
+  font-size: 0.85rem;
 }
 
 :deep(.slot-cell__icon) {

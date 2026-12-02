@@ -322,6 +322,24 @@ button {
   pointer-events: none;
 }
 
+.slot-cell__mood {
+  position: relative;
+  z-index: 1;
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--color-icon);
+  /* Keeps the digits legible over dark or patterned fills. */
+  text-shadow: 0 0 2px var(--color-surface), 0 0 2px var(--color-surface), 0 0 3px var(--color-surface);
+  pointer-events: none;
+}
+
+.fill-sleep .slot-cell__mood {
+  color: var(--color-surface);
+  text-shadow: none;
+}
+
 .slot-cell__icon {
   width: 12px;
   height: 12px;

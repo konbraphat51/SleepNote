@@ -7,6 +7,7 @@ import { useI18n } from '../I18n/useI18n.js'
 import { formatMonthKey } from '../Utils/TimeUtil.js'
 import { SlotState, IconType, CustomFillStates } from '../Constants/DiaryConstants.js'
 import { Locale } from '../I18n/Locales.js'
+import { parseMood } from '../Utils/MoodUtil.js'
 
 export default {
   name: 'DiaryToolbar',
@@ -18,6 +19,7 @@ export default {
       undo,
       redo,
       setActiveTool,
+      setMoodScore,
       toggleTouchDragPaint,
       setViewMode,
       setLanguage,
@@ -38,6 +40,13 @@ export default {
 
     const isActive = (kind, value) =>
       state.activeTool.kind === kind && state.activeTool.value === value
+
+    // Normalize the typed mood score (0 becomes 10), show it, and select the Mood tool.
+    function onMoodInput(event) {
+      const score = parseMood(event.target.value)
+      event.target.value = score === null ? '' : String(score)
+      setMoodScore(score)
+    }
 
     // Persist a user-defined fill label as the user types.
     function onCustomLabelInput(stateKey, event) {
@@ -92,6 +101,8 @@ export default {
       undo,
       redo,
       setActiveTool,
+      setMoodScore,
+      onMoodInput,
       toggleTouchDragPaint,
       setViewMode,
       setLanguage,
@@ -243,6 +254,28 @@ export default {
       </button>
     </div>
 
+    <div class="toolbar__group">
+      <span class="toolbar__label">{{ t('moodTitle') }}</span>
+      <button
+        class="toolbar__tool"
+        :class="{ 'toolbar__tool--active': state.activeTool.kind === 'mood' }"
+        :aria-pressed="state.activeTool.kind === 'mood'"
+        @click="setMoodScore(state.moodScore)"
+      >
+        {{ t('toolMood') }}
+      </button>
+      <input
+        class="toolbar__mood-score"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        :value="state.moodScore ?? ''"
+        :aria-label="t('moodScoreLabel')"
+        @focus="$event.target.select()"
+        @input="onMoodInput"
+      />
+    </div>
+
     <div class="toolbar__group toolbar__group--touch">
       <button
         class="toolbar__tool"
@@ -329,6 +362,18 @@ export default {
 
 .toolbar__group--end {
   margin-left: auto;
+}
+
+.toolbar__mood-score {
+  width: 3rem;
+  height: 30px;
+  padding: 0 6px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
 }
 
 .toolbar__label {

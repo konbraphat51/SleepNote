@@ -11,6 +11,8 @@ export default {
     slot: { type: Number, required: true },
     state: { type: String, default: SlotState.Empty },
     icons: { type: Array, default: () => [] },
+    // Mood score (1–10) written in this slot, or null.
+    mood: { type: Number, default: null },
     highlight: { type: Boolean, default: false },
   },
   setup(props) {
@@ -34,6 +36,7 @@ export default {
     :data-day="day"
     :data-slot="slot"
   >
+    <span v-if="mood !== null" class="slot-cell__mood">{{ mood }}</span>
     <svg v-if="hasMedication" class="slot-cell__icon" viewBox="0 0 24 24" aria-hidden="true">
       <rect x="2" y="9" width="20" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
       <line x1="12" y1="9" x2="12" y2="15" stroke="currentColor" stroke-width="2" />

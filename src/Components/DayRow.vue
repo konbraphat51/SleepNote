@@ -21,6 +21,7 @@ export default {
       state,
       getSlotState,
       getIconsAt,
+      getMoodAt,
       getNote,
       setNote,
       getSleepMinutes,
@@ -66,6 +67,7 @@ export default {
       openDayView,
       getSlotState,
       getIconsAt,
+      getMoodAt,
       getNote,
       onNoteInput,
     }
@@ -87,6 +89,7 @@ export default {
       :slot="slotIndex"
       :state="getSlotState(state.viewYear, state.viewMonth, day, slotIndex)"
       :icons="getIconsAt(state.viewYear, state.viewMonth, day, slotIndex)"
+      :mood="getMoodAt(state.viewYear, state.viewMonth, day, slotIndex)"
       :highlight="isHoverRow || slotIndex === hoverSlot"
     />
     <input
