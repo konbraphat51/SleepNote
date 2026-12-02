@@ -6,7 +6,8 @@
 App.vue
 ├── DiaryToolbar.vue   — month navigation, paint tools, icons, JSON/PDF, language toggle
 ├── MonthGrid.vue      — month board (hour header + day rows); handles drag-paint and tooltip
-│   └── DayRow.vue     — one day: date label + sleep total (HH:MM) + 48 slot cells
+│   └── DayRow.vue     — one day: date label + sleep total (HH:MM) + mood score + 48 slot cells
+│       ├── MoodInput.vue — one-cell mood score (1–10), also used by DayFocus
 │       └── SlotCell.vue — one 30-minute slot: fill pattern + optional icons
 ├── DayFocus.vue       — single-day view: 48 time-labelled slots as a tall list (shown instead of MonthGrid in Day mode)
 └── DiaryLegend.vue    — legend of fill patterns and icons
