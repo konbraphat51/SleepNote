@@ -55,7 +55,8 @@ export const Locales = Object.freeze({
     importError: 'Failed to import data.',
     importInvalid: 'Invalid file format.',
     cookieWarning:
-      'Data is stored in a browser cookie (about 4 KB). Notes also count toward this limit — use Export JSON to back up larger records.',
+      'Data is stored in a browser cookie (up to about 4 KB; limited). This means your data is never sent anywhere and stays on your device. If you want to keep it permanently, use "Export JSON".',
+    repositoryLink: 'GitHub repository',
     months: [
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December',
@@ -111,7 +112,8 @@ export const Locales = Object.freeze({
     importError: 'データの読み込みに失敗しました。',
     importInvalid: 'ファイル形式が正しくありません。',
     cookieWarning:
-      'データはブラウザのCookie（約4KBまで）に保存されます。備考もこの上限に含まれるため、大量の記録は「JSONを書き出す」でバックアップしてください。',
+      'データはブラウザのCookie（約4KBまで）に保存されます（上限有り）。つまり、このデータは外部へ送信されず、あなたの端末の中で完結します。もし永続的に保存したい場合は「JSONを書き出す」をご活用ください。',
+    repositoryLink: 'GitHubレポジトリ',
     months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
     weekdaysShort: ['日', '月', '火', '水', '木', '金', '土'],
   }),
