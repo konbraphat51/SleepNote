@@ -29,6 +29,7 @@ export default {
     <span class="legend__item"><span class="swatch fill-sleep"></span>{{ t('legendSleep') }}</span>
     <span class="legend__item"><span class="swatch fill-awakeInBed"></span>{{ t('legendAwakeInBed') }}</span>
     <span class="legend__item"><span class="swatch fill-sleepiness"></span>{{ t('legendSleepiness') }}</span>
+    <span class="legend__item"><span class="swatch fill-forgot"></span>{{ t('legendForgot') }}</span>
     <span v-for="fill in customFills" :key="fill.key" class="legend__item">
       <span class="swatch" :class="`fill-${fill.key}`"></span>{{ fill.label }}
     </span>

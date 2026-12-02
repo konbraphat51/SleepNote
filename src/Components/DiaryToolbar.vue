@@ -167,6 +167,13 @@ export default {
       </button>
       <button
         class="toolbar__tool"
+        :class="{ 'toolbar__tool--active': isActive('state', SlotState.Forgot) }"
+        @click="setActiveTool('state', SlotState.Forgot)"
+      >
+        <span class="swatch fill-forgot"></span>{{ t('toolForgot') }}
+      </button>
+      <button
+        class="toolbar__tool"
         :class="{ 'toolbar__tool--active': isActive('state', SlotState.Empty) }"
         @click="setActiveTool('state', SlotState.Empty)"
       >
