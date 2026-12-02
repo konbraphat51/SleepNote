@@ -18,7 +18,7 @@ const DiaryVersion = 1
 
 // Build an empty month payload.
 function createEmptyMonth() {
-  return { slots: {}, icons: [], notes: {} }
+  return { slots: {}, icons: [], notes: {}, moods: {} }
 }
 
 // Build an empty diary document.
@@ -216,6 +216,22 @@ function setNote(year, monthIndex, day, text) {
   saveDiary()
 }
 
+// Read the mood score (1–10) for one day, or null when unset.
+function getMood(year, monthIndex, day) {
+  return state.diary.months[formatMonthKey(year, monthIndex)]?.moods?.[String(day)] ?? null
+}
+
+// Write (or clear with null) the mood score for one day and persist.
+function setMood(year, monthIndex, day, score) {
+  markDirty()
+  const month = getMonthData(year, monthIndex)
+  if (!month.moods) month.moods = {}
+  const dayKey = String(day)
+  if (score === null || score === undefined) delete month.moods[dayKey]
+  else month.moods[dayKey] = score
+  saveDiary()
+}
+
 // Read a user-defined fill label (empty string when the user kept the default).
 function getCustomLabel(stateKey) {
   return state.diary.customLabels?.[stateKey] ?? ''
@@ -371,6 +387,8 @@ export function useDiaryStore() {
     setSlotState,
     getNote,
     setNote,
+    getMood,
+    setMood,
     getCustomLabel,
     setCustomLabel,
     getIconsAt,
