@@ -57,6 +57,8 @@ button {
   --fill-awake-line: #1e3a8a;
   --fill-sleepiness-bg: #fef3c7;
   --fill-sleepiness-dot: #92400e;
+  --fill-forgot-bg: #e5e7eb;
+  --fill-forgot-mark: #374151;
   --fill-custom1-bg: #dcfce7;
   --fill-custom1-line: #166534;
   --fill-custom2-bg: #ede9fe;
@@ -103,6 +105,8 @@ button {
     --fill-awake-line: #93c5fd;
     --fill-sleepiness-bg: #78350f;
     --fill-sleepiness-dot: #fde68a;
+    --fill-forgot-bg: #374151;
+    --fill-forgot-mark: #e5e7eb;
     --fill-custom1-bg: #14532d;
     --fill-custom1-line: #86efac;
     --fill-custom2-bg: #4c1d95;
@@ -120,6 +124,7 @@ button {
  *   sleep        = solid
  *   awake in bed = diagonal hatch
  *   sleepiness   = dots
+ *   forgot       = question mark on gray (record forgotten)
  *   custom 1/2/3 = horizontal bars / vertical stripes / checkerboard (user-defined meaning)
  */
 .fill-sleep {
@@ -143,6 +148,26 @@ button {
   background-size: 5px 5px;
 }
 
+/* Record forgotten: the slot is marked with a question mark. */
+.fill-forgot {
+  background-color: var(--fill-forgot-bg);
+  color: var(--fill-forgot-mark);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.fill-forgot::before {
+  content: '?';
+}
+
+.swatch.fill-forgot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* User-defined fills. Patterns stay distinct from the fixed fills when printed. */
 .fill-custom1 {
   background-color: var(--fill-custom1-bg);
@@ -163,6 +188,7 @@ button {
 .fill-sleep,
 .fill-awakeInBed,
 .fill-sleepiness,
+.fill-forgot,
 .fill-custom1,
 .fill-custom2,
 .fill-custom3 {
