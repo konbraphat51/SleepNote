@@ -37,7 +37,9 @@ export default {
     onMounted(() => window.addEventListener('keydown', onKeydown))
     onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
-    return { state, t }
+    const repositoryUrl = 'https://github.com/konbraphat51/SleepNote'
+
+    return { state, t, repositoryUrl }
   },
 }
 </script>
@@ -58,7 +60,10 @@ export default {
 
     <DiaryLegend />
 
-    <p class="app__warning no-print">{{ t('cookieWarning') }}</p>
+    <p class="app__warning no-print">
+      {{ t('cookieWarning') }}
+      <a :href="repositoryUrl" target="_blank" rel="noopener noreferrer">{{ t('repositoryLink') }}</a>
+    </p>
   </div>
 </template>
 
