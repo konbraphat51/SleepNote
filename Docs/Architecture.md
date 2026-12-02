@@ -60,7 +60,7 @@ Slot characters (`DiaryConstants`):
 
 - `viewYear` / `viewMonth` — the visible month (`viewMonth` is 0-based).
 - `language` — `en` or `ja`.
-- `activeTool` — `{ kind, value }`; `kind` is `state` (Sleep / Awake in bed / Daytime sleepiness / Forgot to record / the three user-defined fills, with Eraser mapped to Empty) or `icon` (medication / meal / coffee).
+- `activeTool` — `{ kind, value }`; `kind` is `state` (Sleep / Awake in bed / Daytime sleepiness / Forgot to record / the three user-defined fills, with Eraser mapped to Empty; it also removes icons and the mood score) or `icon` (medication / meal / coffee).
 - `diary` — the document described above.
 - `notice` — a transient status message.
 
@@ -69,7 +69,7 @@ Persistence: every mutation calls `saveDiary()`, which debounces (300 ms) a writ
 ## Interaction flow
 
 - **Drag paint** — `MonthGrid` listens for `pointerdown` / `pointermove` / `pointerup` / `pointerleave` on the board. A left-button `pointerdown` on a cell (`[data-slot]`) applies the active tool and, for state tools, records the starting day (`paintDay`) and sets `painting = true`. While `painting`, `pointermove` applies the tool to every cell entered — but only within the day row where the drag started, so an accidental drag into another day paints nothing there. Icon tools apply on a single click (no drag).
-- **Right-click erase** — a `contextmenu` (right-click) on a painted slot clears its fill (`setSlotState` to `Empty`), mirroring the eraser tool; the native context menu is suppressed on the board.
+- **Right-click erase** — a `contextmenu` (right-click) on a slot calls `DiaryStore.clearSlot`, the same action as the eraser tool: it clears the fill, all icons and the mood score of that slot; the native context menu is suppressed on the board.
 - **Icon toggle** — with an icon tool active, clicking a slot calls `toggleIconAt`, which adds the icon if absent and removes it if present.
 - **Sleep total** — each `DayRow` counts its own `S` (sleep) slots and shows the sum as `HH:MM` in the column after the day label. It is computed from the store on every change, so it updates while painting and on undo/redo. Only the fixed sleep fill counts; awake-in-bed, sleepiness, forgot and custom fills do not.
 - **Mood score** — the toolbar's Mood tool has a numeric field; typing a score selects the tool, and clicking a slot writes that score (`DiaryStore.setMoodAt`), shown as a number inside the slot. Like icons it applies on a single click (no drag), and clicking a slot that already has the same score clears it. `MoodUtil.parseMood` normalizes input: digits only, `0` becomes `10`, and a value over 10 keeps the last typed digit. The score to write (`state.moodScore`) is UI-only.
