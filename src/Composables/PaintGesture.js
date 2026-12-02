@@ -2,7 +2,6 @@
 
 import { ref } from 'vue'
 import { useDiaryStore } from './DiaryStore.js'
-import { SlotState } from '../Constants/DiaryConstants.js'
 
 // Find the slot cell under a pointer position; null when the pointer is not on a slot.
 function cellAt(clientX, clientY) {
@@ -14,7 +13,7 @@ function cellAt(clientX, clientY) {
 
 // Pointer handlers for any element holding [data-day][data-slot] cells in the visible month.
 export function usePaintGesture() {
-  const { state, getSlotState, setSlotState, applyActiveTool, tapActiveTool } = useDiaryStore()
+  const { state, applyActiveTool, tapActiveTool, clearSlot } = useDiaryStore()
 
   const painting = ref(false)
   // Day the current paint drag started on; a drag only paints within this day.
@@ -75,13 +74,12 @@ export function usePaintGesture() {
     paintDay = null
   }
 
-  // Right-click a painted slot to erase it (fill only, mirroring the eraser tool).
+  // Right-click a slot to erase its fill, icons, and mood score (same as the eraser tool).
   function onContextMenu(event) {
     const cell = cellAt(event.clientX, event.clientY)
     if (!cell) return
     event.preventDefault()
-    if (getSlotState(state.viewYear, state.viewMonth, cell.day, cell.slot) === SlotState.Empty) return
-    setSlotState(state.viewYear, state.viewMonth, cell.day, cell.slot, SlotState.Empty)
+    clearSlot(state.viewYear, state.viewMonth, cell.day, cell.slot)
   }
 
   return {

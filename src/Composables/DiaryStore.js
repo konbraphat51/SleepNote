@@ -286,6 +286,23 @@ function applyMood(year, monthIndex, day, slotIndex) {
   setMoodAt(year, monthIndex, day, slotIndex, isSame ? null : state.moodScore)
 }
 
+// Eraser: clear the fill, every icon, and the mood score of one slot.
+function clearSlot(year, monthIndex, day, slotIndex) {
+  const month = state.diary.months[formatMonthKey(year, monthIndex)]
+  if (!month) return
+  const hasFill = getSlotState(year, monthIndex, day, slotIndex) !== SlotState.Empty
+  const hasIcon = month.icons.some((icon) => icon.day === day && icon.slot === slotIndex)
+  const hasMood = getMoodAt(year, monthIndex, day, slotIndex) !== null
+  if (!hasFill && !hasIcon && !hasMood) return
+  if (hasFill) setSlotState(year, monthIndex, day, slotIndex, SlotState.Empty)
+  if (hasIcon) {
+    markDirty()
+    month.icons = month.icons.filter((icon) => !(icon.day === day && icon.slot === slotIndex))
+    saveDiary()
+  }
+  if (hasMood) setMoodAt(year, monthIndex, day, slotIndex, null)
+}
+
 // Apply the active tool to a single slot.
 function applyActiveTool(year, monthIndex, day, slotIndex) {
   const tool = state.activeTool
@@ -293,6 +310,8 @@ function applyActiveTool(year, monthIndex, day, slotIndex) {
     toggleIconAt(year, monthIndex, day, slotIndex, tool.value)
   } else if (tool.kind === 'mood') {
     applyMood(year, monthIndex, day, slotIndex)
+  } else if (tool.value === SlotState.Empty) {
+    clearSlot(year, monthIndex, day, slotIndex)
   } else {
     setSlotState(year, monthIndex, day, slotIndex, tool.value)
   }
@@ -418,6 +437,7 @@ export function useDiaryStore() {
     toggleIconAt,
     applyActiveTool,
     tapActiveTool,
+    clearSlot,
     getSleepMinutes,
     openDayView,
     setViewMode,
