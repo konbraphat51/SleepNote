@@ -45,6 +45,7 @@ Slot characters (`DiaryConstants`):
 | `S`  | Sleep              | fixed fill    |
 | `A`  | Awake in bed       | fixed fill    |
 | `D`  | Daytime sleepiness | fixed fill    |
+| `F`  | Forgot to record   | fixed fill    |
 | `1`  | Custom 1           | user-defined  |
 | `2`  | Custom 2           | user-defined  |
 | `3`  | Custom 3           | user-defined  |
@@ -57,7 +58,7 @@ Slot characters (`DiaryConstants`):
 
 - `viewYear` / `viewMonth` — the visible month (`viewMonth` is 0-based).
 - `language` — `en` or `ja`.
-- `activeTool` — `{ kind, value }`; `kind` is `state` (Sleep / Awake in bed / Daytime sleepiness / the three user-defined fills, with Eraser mapped to Empty) or `icon` (medication / meal / coffee).
+- `activeTool` — `{ kind, value }`; `kind` is `state` (Sleep / Awake in bed / Daytime sleepiness / Forgot to record / the three user-defined fills, with Eraser mapped to Empty) or `icon` (medication / meal / coffee).
 - `diary` — the document described above.
 - `notice` — a transient status message.
 
@@ -68,7 +69,7 @@ Persistence: every mutation calls `saveDiary()`, which debounces (300 ms) a writ
 - **Drag paint** — `MonthGrid` listens for `pointerdown` / `pointermove` / `pointerup` / `pointerleave` on the board. A left-button `pointerdown` on a cell (`[data-slot]`) applies the active tool and, for state tools, records the starting day (`paintDay`) and sets `painting = true`. While `painting`, `pointermove` applies the tool to every cell entered — but only within the day row where the drag started, so an accidental drag into another day paints nothing there. Icon tools apply on a single click (no drag).
 - **Right-click erase** — a `contextmenu` (right-click) on a painted slot clears its fill (`setSlotState` to `Empty`), mirroring the eraser tool; the native context menu is suppressed on the board.
 - **Icon toggle** — with an icon tool active, clicking a slot calls `toggleIconAt`, which adds the icon if absent and removes it if present.
-- **Sleep total** — each `DayRow` counts its own `S` (sleep) slots and shows the sum as `HH:MM` in the column after the day label. It is computed from the store on every change, so it updates while painting and on undo/redo. Only the fixed sleep fill counts; awake-in-bed, sleepiness and custom fills do not.
+- **Sleep total** — each `DayRow` counts its own `S` (sleep) slots and shows the sum as `HH:MM` in the column after the day label. It is computed from the store on every change, so it updates while painting and on undo/redo. Only the fixed sleep fill counts; awake-in-bed, sleepiness, forgot and custom fills do not.
 - **Tooltip and hover crosshair** — on `pointermove`, `MonthGrid` resolves the hovered cell with `document.elementFromPoint` and shows a tooltip such as `11/5 (Wed) 04:00`; the hovered cell's row and column are lightly highlighted (`slot-cell--highlight`) by passing the hovered day/slot down to `DayRow` / `SlotCell`.
 - **Undo / Redo** — the store keeps a snapshot history (`past` / `future` stacks); mutations within 500 ms (a drag) coalesce into a single undo step. Toolbar buttons and Ctrl+Z / Ctrl+Shift+Z trigger undo/redo.
 
@@ -87,7 +88,7 @@ All colors live in CSS custom properties in `src/assets/main.css`. The `:root` b
 
 ## PDF / print
 
-PDF is produced by the browser's own print dialog (Save as PDF), not by a library: `DiaryToolbar` calls `window.print()`. `src/assets/main.css` defines an `@media print` block with `@page { size: A4 landscape; margin: 10mm }`. It hides every `.no-print` element (header, toolbar, warning) and cleans up the grid borders/overflow; the month board prints together with a compact legend so everything fits on one A4 page. `print-color-adjust: exact` forces the background fills, and the six patterns (solid / diagonal hatch / dots, plus horizontal bars / vertical stripes / checkerboard for the user-defined fills) are chosen to stay distinguishable in black and white.
+PDF is produced by the browser's own print dialog (Save as PDF), not by a library: `DiaryToolbar` calls `window.print()`. `src/assets/main.css` defines an `@media print` block with `@page { size: A4 landscape; margin: 10mm }`. It hides every `.no-print` element (header, toolbar, warning) and cleans up the grid borders/overflow; the month board prints together with a compact legend so everything fits on one A4 page. `print-color-adjust: exact` forces the background fills, and the seven patterns (solid / diagonal hatch / dots / question mark, plus horizontal bars / vertical stripes / checkerboard for the user-defined fills) are chosen to stay distinguishable in black and white.
 
 ## Class diagram
 
