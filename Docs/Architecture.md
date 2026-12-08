@@ -64,7 +64,7 @@ Slot characters (`DiaryConstants`):
 - `diary` — the document described above.
 - `notice` — a transient status message.
 
-Persistence: every mutation calls `saveDiary()`, which immediately writes `JSON.stringify(state.diary)` to the `sleepnote_diary` cookie via `CookieUtil.writeCookie`. On startup, `loadDiary()` reads and parses that cookie, falling back to an empty diary on any error. `normalizeDiary()` backfills fields such as `customLabels` on older documents and imported files. The language is persisted immediately to `sleepnote_language`.
+Persistence: every mutation calls `saveDiary()`, which immediately writes `JSON.stringify(state.diary)` via `CookieUtil.writeChunkedCookie`. Because one cookie holds only ~4 KB and browsers silently drop larger writes, the value is split across `sleepnote_diary_0`, `sleepnote_diary_1`, … plus a `sleepnote_diary_n` chunk count; the write is read back and `state.saveFailed` raises a warning if it did not stick. On startup, `loadDiary()` reassembles and parses those cookies (falling back to the legacy single `sleepnote_diary` cookie), falling back to an empty diary on any error. `normalizeDiary()` backfills fields such as `customLabels` on older documents and imported files. The language is persisted immediately to `sleepnote_language`.
 
 ## Interaction flow
 
@@ -146,6 +146,8 @@ classDiagram
     class CookieUtil {
         +readCookie(name)
         +writeCookie(name, value)
+        +readChunkedCookie(name)
+        +writeChunkedCookie(name, value)
     }
     class TimeUtil {
         +formatMonthKey(y, m)
@@ -180,7 +182,7 @@ sequenceDiagram
     M->>S: applyActiveTool(year, month, day, slot)
     S->>S: setSlotState(...)
     S->>C: saveDiary() (immediate)
-    C->>C: writeCookie('sleepnote_diary', json)
+    C->>C: writeChunkedCookie('sleepnote_diary', json)
 
     U->>M: pointermove within the same day row
     M->>S: applyActiveTool(...) only while day == paintDay

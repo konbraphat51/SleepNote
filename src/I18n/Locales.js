@@ -56,6 +56,8 @@ export const Locales = Object.freeze({
     notePlaceholder: 'Note…',
     importSuccess: 'Data imported.',
     importError: 'Failed to import data.',
+    saveFailed:
+      'Could not save to the browser cookie (storage full or cookies disabled). Please use "Export JSON" to back up your data.',
     importInvalid: 'Invalid file format.',
     cookieWarning:
       'Data is stored in a browser cookie (up to about 4 KB; limited). This means your data is never sent anywhere and stays on your device. If you want to keep it permanently, use "Export JSON".',
@@ -116,6 +118,8 @@ export const Locales = Object.freeze({
     notePlaceholder: 'メモ…',
     importSuccess: 'データを読み込みました。',
     importError: 'データの読み込みに失敗しました。',
+    saveFailed:
+      'ブラウザのCookieに保存できませんでした（容量超過、またはCookie無効）。「JSONを書き出す」でバックアップしてください。',
     importInvalid: 'ファイル形式が正しくありません。',
     cookieWarning:
       'データはブラウザのCookie（約4KBまで）に保存されます（上限有り）。つまり、このデータは外部へ送信されず、あなたの端末の中で完結します。もし永続的に保存したい場合は「JSONを書き出す」をご活用ください。',

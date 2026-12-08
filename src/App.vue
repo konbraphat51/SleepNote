@@ -54,6 +54,7 @@ export default {
     <DiaryToolbar />
 
     <p v-if="state.notice" class="app__notice">{{ state.notice }}</p>
+    <p v-if="state.saveFailed" class="app__notice no-print">{{ t('saveFailed') }}</p>
 
     <MonthGrid v-if="state.viewMode === 'month'" />
     <DayFocus v-else />

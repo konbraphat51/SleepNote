@@ -9,7 +9,7 @@ import {
   MinutesPerSlot,
 } from '../Constants/DiaryConstants.js'
 import { formatMonthKey } from '../Utils/TimeUtil.js'
-import { readCookie, writeCookie } from '../Utils/CookieUtil.js'
+import { readCookie, writeCookie, deleteCookie, readChunkedCookie, writeChunkedCookie } from '../Utils/CookieUtil.js'
 import { Locale } from '../I18n/Locales.js'
 
 const DiaryCookieName = 'sleepnote_diary'
@@ -34,7 +34,8 @@ function normalizeDiary(diary) {
 
 // Read the diary document from the cookie, or a fresh one on any error.
 function loadDiary() {
-  const raw = readCookie(DiaryCookieName)
+  // Fall back to the legacy single-cookie format.
+  const raw = readChunkedCookie(DiaryCookieName) ?? readCookie(DiaryCookieName)
   if (!raw) return createEmptyDiary()
   try {
     const parsed = JSON.parse(raw)
@@ -63,11 +64,15 @@ const state = reactive({
   notice: null,
   canUndo: false,
   canRedo: false,
+  // True when the browser refused to store the diary cookie.
+  saveFailed: false,
 })
 
 // Persist the diary document to the cookie right away, on every mutation.
 function saveDiary() {
-  writeCookie(DiaryCookieName, JSON.stringify(state.diary))
+  state.saveFailed = !writeChunkedCookie(DiaryCookieName, JSON.stringify(state.diary))
+  // The legacy single cookie must not shadow the chunked data.
+  if (!state.saveFailed) deleteCookie(DiaryCookieName)
 }
 
 // --- Undo / redo history ----------------------------------------------------
