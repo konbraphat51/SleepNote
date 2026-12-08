@@ -64,7 +64,7 @@ App.vue
 - `diary` — 上記のドキュメント。
 - `notice` — 一時的なステータスメッセージ。
 
-永続化: すべての変更は `saveDiary()` を呼び、300msデバウンス後に `JSON.stringify(state.diary)` を `CookieUtil.writeCookie` で `sleepnote_diary` Cookieへ書き込みます。起動時は `loadDiary()` がこのCookieを読み込んでパースし、エラー時は空の日誌にフォールバックします。古いドキュメントや読み込んだファイルは `normalizeDiary()` が `customLabels` などの不足フィールドを補完します。言語は `sleepnote_language` に即時保存されます。
+永続化: すべての変更は `saveDiary()` を呼び、即座に `JSON.stringify(state.diary)` を `CookieUtil.writeCookie` で `sleepnote_diary` Cookieへ書き込みます。起動時は `loadDiary()` がこのCookieを読み込んでパースし、エラー時は空の日誌にフォールバックします。古いドキュメントや読み込んだファイルは `normalizeDiary()` が `customLabels` などの不足フィールドを補完します。言語は `sleepnote_language` に即時保存されます。
 
 ## 操作フロー
 
@@ -179,12 +179,12 @@ sequenceDiagram
     M->>M: painting = true; paintDay = day
     M->>S: applyActiveTool(year, month, day, slot)
     S->>S: setSlotState(...)
-    S->>C: saveDiary() (300msデバウンス)
+    S->>C: saveDiary()（即時）
     C->>C: writeCookie('sleepnote_diary', json)
 
     U->>M: 同じ日（行）の中で pointermove
     M->>S: applyActiveTool(...)（day == paintDay のときのみ）
-    S->>C: saveDiary() (デバウンス)
+    S->>C: saveDiary()（即時）
 
     U->>M: pointerup
     M->>M: painting = false; paintDay = null
