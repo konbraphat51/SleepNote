@@ -64,7 +64,7 @@ Slot characters (`DiaryConstants`):
 - `diary` — the document described above.
 - `notice` — a transient status message.
 
-Persistence: every mutation calls `saveDiary()`, which debounces (300 ms) a write of `JSON.stringify(state.diary)` to the `sleepnote_diary` cookie via `CookieUtil.writeCookie`. On startup, `loadDiary()` reads and parses that cookie, falling back to an empty diary on any error. `normalizeDiary()` backfills fields such as `customLabels` on older documents and imported files. The language is persisted immediately to `sleepnote_language`.
+Persistence: every mutation calls `saveDiary()`, which immediately writes `JSON.stringify(state.diary)` to the `sleepnote_diary` cookie via `CookieUtil.writeCookie`. On startup, `loadDiary()` reads and parses that cookie, falling back to an empty diary on any error. `normalizeDiary()` backfills fields such as `customLabels` on older documents and imported files. The language is persisted immediately to `sleepnote_language`.
 
 ## Interaction flow
 
@@ -179,12 +179,12 @@ sequenceDiagram
     M->>M: painting = true; paintDay = day
     M->>S: applyActiveTool(year, month, day, slot)
     S->>S: setSlotState(...)
-    S->>C: saveDiary() (debounced 300 ms)
+    S->>C: saveDiary() (immediate)
     C->>C: writeCookie('sleepnote_diary', json)
 
     U->>M: pointermove within the same day row
     M->>S: applyActiveTool(...) only while day == paintDay
-    S->>C: saveDiary() (debounced)
+    S->>C: saveDiary() (immediate)
 
     U->>M: pointerup
     M->>M: painting = false; paintDay = null

@@ -65,23 +65,8 @@ const state = reactive({
   canRedo: false,
 })
 
-let saveTimer = null
-
-// Persist the diary document, debounced to avoid a cookie write per cell.
+// Persist the diary document to the cookie right away, on every mutation.
 function saveDiary() {
-  if (saveTimer) return
-  saveTimer = setTimeout(() => {
-    saveTimer = null
-    writeCookie(DiaryCookieName, JSON.stringify(state.diary))
-  }, 300)
-}
-
-// Persist immediately, flushing any pending debounce (used by undo/redo).
-function saveDiaryNow() {
-  if (saveTimer) {
-    clearTimeout(saveTimer)
-    saveTimer = null
-  }
   writeCookie(DiaryCookieName, JSON.stringify(state.diary))
 }
 
@@ -147,7 +132,7 @@ function undo() {
   if (past.length === 0) return
   future.push(cloneDiary(state.diary))
   state.diary = past.pop()
-  saveDiaryNow()
+  saveDiary()
   updateFlags()
 }
 
@@ -156,7 +141,7 @@ function redo() {
   if (pendingSnapshot !== null || future.length === 0) return
   past.push(cloneDiary(state.diary))
   state.diary = future.pop()
-  saveDiaryNow()
+  saveDiary()
   updateFlags()
 }
 
