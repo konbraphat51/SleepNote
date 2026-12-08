@@ -56,6 +56,8 @@ export const Locales = Object.freeze({
     notePlaceholder: 'Note…',
     importSuccess: 'Data imported.',
     importError: 'Failed to import data.',
+    storageNearLimit:
+      'Cookie storage is {percent}% full. New entries may soon fail to save. Please back up with "Export JSON".',
     saveFailed:
       'Could not save to the browser cookie (storage full or cookies disabled). Please use "Export JSON" to back up your data.',
     importInvalid: 'Invalid file format.',
@@ -118,6 +120,8 @@ export const Locales = Object.freeze({
     notePlaceholder: 'メモ…',
     importSuccess: 'データを読み込みました。',
     importError: 'データの読み込みに失敗しました。',
+    storageNearLimit:
+      'Cookieの保存容量が{percent}%に達しています。まもなく新しい入力を保存できなくなる可能性があります。「JSONを書き出す」でバックアップしてください。',
     saveFailed:
       'ブラウザのCookieに保存できませんでした（容量超過、またはCookie無効）。「JSONを書き出す」でバックアップしてください。',
     importInvalid: 'ファイル形式が正しくありません。',

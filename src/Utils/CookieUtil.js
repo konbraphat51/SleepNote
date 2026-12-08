@@ -29,8 +29,8 @@ export function deleteCookie(name) {
 
 // Max URL-encoded characters per chunk (browsers cap a whole cookie at ~4096 bytes).
 const MaxChunkLength = 3500
-// Upper bound of chunks probed when cleaning up stale ones.
-const MaxChunkCount = 60
+// Chunk count treated as full: stays under the ~150 cookies/site browsers allow, leaving room for other cookies.
+export const ChunkBudget = 100
 
 // Split a string into pieces whose URL-encoded form fits a cookie, never cutting an escape.
 function splitForCookie(value) {
@@ -64,15 +64,21 @@ export function readChunkedCookie(name) {
   return value
 }
 
-// Write a value across as many cookies as needed; returns true when it reads back intact.
+// Write a value across as many cookies as needed; returns whether it read back intact and how many chunks it used.
 export function writeChunkedCookie(name, value, expireDays = DefaultExpireDays) {
   const chunks = splitForCookie(value)
   chunks.forEach((chunk, index) => writeCookie(`${name}_${index}`, chunk, expireDays))
   writeCookie(`${name}_n`, String(chunks.length), expireDays)
   // Drop leftovers from a previously longer value.
-  for (let index = chunks.length; index < MaxChunkCount; index++) {
+  for (let index = chunks.length; index < ChunkBudget * 2; index++) {
     if (readCookie(`${name}_${index}`) === null) break
     deleteCookie(`${name}_${index}`)
   }
-  return readChunkedCookie(name) === value
+  return { isStored: readChunkedCookie(name) === value, chunkCount: chunks.length }
+}
+
+// Count the chunks currently stored under a name (0 when absent).
+export function countChunkedCookie(name) {
+  const count = Number(readCookie(`${name}_n`))
+  return Number.isInteger(count) && count > 0 ? count : 0
 }

@@ -9,7 +9,15 @@ import {
   MinutesPerSlot,
 } from '../Constants/DiaryConstants.js'
 import { formatMonthKey } from '../Utils/TimeUtil.js'
-import { readCookie, writeCookie, deleteCookie, readChunkedCookie, writeChunkedCookie } from '../Utils/CookieUtil.js'
+import {
+  ChunkBudget,
+  readCookie,
+  writeCookie,
+  deleteCookie,
+  readChunkedCookie,
+  writeChunkedCookie,
+  countChunkedCookie,
+} from '../Utils/CookieUtil.js'
 import { Locale } from '../I18n/Locales.js'
 
 const DiaryCookieName = 'sleepnote_diary'
@@ -66,11 +74,15 @@ const state = reactive({
   canRedo: false,
   // True when the browser refused to store the diary cookie.
   saveFailed: false,
+  // Fraction (0–1+) of the cookie chunk budget in use.
+  storageUsage: countChunkedCookie(DiaryCookieName) / ChunkBudget,
 })
 
 // Persist the diary document to the cookie right away, on every mutation.
 function saveDiary() {
-  state.saveFailed = !writeChunkedCookie(DiaryCookieName, JSON.stringify(state.diary))
+  const { isStored, chunkCount } = writeChunkedCookie(DiaryCookieName, JSON.stringify(state.diary))
+  state.saveFailed = !isStored
+  state.storageUsage = chunkCount / ChunkBudget
   // The legacy single cookie must not shadow the chunked data.
   if (!state.saveFailed) deleteCookie(DiaryCookieName)
 }

@@ -55,6 +55,9 @@ export default {
 
     <p v-if="state.notice" class="app__notice">{{ state.notice }}</p>
     <p v-if="state.saveFailed" class="app__notice no-print">{{ t('saveFailed') }}</p>
+    <p v-else-if="state.storageUsage >= 0.8" class="app__notice no-print">
+      {{ t('storageNearLimit', { percent: Math.round(state.storageUsage * 100) }) }}
+    </p>
 
     <MonthGrid v-if="state.viewMode === 'month'" />
     <DayFocus v-else />
