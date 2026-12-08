@@ -64,7 +64,7 @@ App.vue
 - `diary` — 上記のドキュメント。
 - `notice` — 一時的なステータスメッセージ。
 
-永続化: すべての変更は `saveDiary()` を呼び、即座に `JSON.stringify(state.diary)` を `CookieUtil.writeCookie` で `sleepnote_diary` Cookieへ書き込みます。起動時は `loadDiary()` がこのCookieを読み込んでパースし、エラー時は空の日誌にフォールバックします。古いドキュメントや読み込んだファイルは `normalizeDiary()` が `customLabels` などの不足フィールドを補完します。言語は `sleepnote_language` に即時保存されます。
+永続化: すべての変更は `saveDiary()` を呼び、即座に `JSON.stringify(state.diary)` を `CookieUtil.writeChunkedCookie` で書き込みます。1つのCookieは約4KBまでで、超過分はブラウザに黙って破棄されるため、値を `sleepnote_diary_0`、`sleepnote_diary_1`、… に分割し、分割数を `sleepnote_diary_n` に保存します。書き込み後に読み戻して検証し、失敗時は `state.saveFailed` で警告を表示します。また `state.storageUsage`（使用チャンク数 ÷ 上限100）が80%に達すると、上限接近の警告を表示します。保存が上限を超えるか拒否された場合、`saveDiary()` は `window.confirm` で最も古い月（最後の1か月は対象外）の削除を確認して再保存します。拒否すると、容量に収まるまで確認ダイアログは再表示されません。起動時は `loadDiary()` が分割Cookieを結合してパースし（旧形式の単一 `sleepnote_diary` Cookieもフォールバックで読み込み）、エラー時は空の日誌にフォールバックします。古いドキュメントや読み込んだファイルは `normalizeDiary()` が `customLabels` などの不足フィールドを補完します。言語は `sleepnote_language` に即時保存されます。
 
 ## 操作フロー
 
@@ -146,6 +146,8 @@ classDiagram
     class CookieUtil {
         +readCookie(name)
         +writeCookie(name, value)
+        +readChunkedCookie(name)
+        +writeChunkedCookie(name, value)
     }
     class TimeUtil {
         +formatMonthKey(y, m)
@@ -180,7 +182,7 @@ sequenceDiagram
     M->>S: applyActiveTool(year, month, day, slot)
     S->>S: setSlotState(...)
     S->>C: saveDiary()（即時）
-    C->>C: writeCookie('sleepnote_diary', json)
+    C->>C: writeChunkedCookie('sleepnote_diary', json)
 
     U->>M: 同じ日（行）の中で pointermove
     M->>S: applyActiveTool(...)（day == paintDay のときのみ）

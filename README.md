@@ -49,7 +49,7 @@ pnpm dev
 
 ## Data storage
 
-All diary data is stored in a single browser cookie (`sleepnote_diary`). A browser cookie holds about 4 KB, so the diary uses a compact encoding (one character per slot) but long histories can still reach the limit. Use **Export JSON** in the toolbar to download a full backup, and **Import JSON** to restore it. The UI language is kept in a separate `sleepnote_language` cookie.
+Diary data is stored in browser cookies (`sleepnote_diary_*`). A single cookie holds only about 4 KB, so the data is split across several cookies; browsers still cap the number and total size of cookies per site, so very long histories can reach the limit (a warning is shown when usage reaches 80% of the budget, and if saving fails; when full, you are asked whether to delete the oldest month). Use **Export JSON** in the toolbar to download a full backup, and **Import JSON** to restore it. The UI language is kept in a separate `sleepnote_language` cookie.
 
 ## PDF export
 

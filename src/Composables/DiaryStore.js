@@ -9,8 +9,16 @@ import {
   MinutesPerSlot,
 } from '../Constants/DiaryConstants.js'
 import { formatMonthKey } from '../Utils/TimeUtil.js'
-import { readCookie, writeCookie } from '../Utils/CookieUtil.js'
-import { Locale } from '../I18n/Locales.js'
+import {
+  ChunkBudget,
+  readCookie,
+  writeCookie,
+  deleteCookie,
+  readChunkedCookie,
+  writeChunkedCookie,
+  countChunkedCookie,
+} from '../Utils/CookieUtil.js'
+import { Locale, translate } from '../I18n/Locales.js'
 
 const DiaryCookieName = 'sleepnote_diary'
 const LanguageCookieName = 'sleepnote_language'
@@ -34,7 +42,8 @@ function normalizeDiary(diary) {
 
 // Read the diary document from the cookie, or a fresh one on any error.
 function loadDiary() {
-  const raw = readCookie(DiaryCookieName)
+  // Fall back to the legacy single-cookie format.
+  const raw = readChunkedCookie(DiaryCookieName) ?? readCookie(DiaryCookieName)
   if (!raw) return createEmptyDiary()
   try {
     const parsed = JSON.parse(raw)
@@ -63,11 +72,52 @@ const state = reactive({
   notice: null,
   canUndo: false,
   canRedo: false,
+  // True when the browser refused to store the diary cookie.
+  saveFailed: false,
+  // Fraction (0–1+) of the cookie chunk budget in use.
+  storageUsage: countChunkedCookie(DiaryCookieName) / ChunkBudget,
 })
+
+// Set once the user declines a purge, so the dialog is not repeated on every input.
+let isPurgeDeclined = false
+
+// Write the diary document to the cookies.
+function writeDiaryCookie() {
+  return writeChunkedCookie(DiaryCookieName, JSON.stringify(state.diary))
+}
+
+// Whether a write did not fit within the budget or was refused by the browser.
+function isStorageFull(result) {
+  return !result.isStored || result.chunkCount > ChunkBudget
+}
+
+// Key of the oldest month, or null when at most one month remains (never purge the last).
+function findOldestMonthKey() {
+  const keys = Object.keys(state.diary.months).sort()
+  return keys.length > 1 ? keys[0] : null
+}
 
 // Persist the diary document to the cookie right away, on every mutation.
 function saveDiary() {
-  writeCookie(DiaryCookieName, JSON.stringify(state.diary))
+  let result = writeDiaryCookie()
+  // Full: offer to discard the oldest month until the diary fits (or the user declines).
+  while (isStorageFull(result) && !isPurgeDeclined) {
+    const oldestKey = findOldestMonthKey()
+    if (oldestKey === null) break
+    if (!window.confirm(translate(state.language, 'purgeConfirm').replace('{month}', oldestKey))) {
+      isPurgeDeclined = true
+      break
+    }
+    delete state.diary.months[oldestKey]
+    // History snapshots may still hold the discarded month.
+    resetHistory()
+    result = writeDiaryCookie()
+  }
+  if (!isStorageFull(result)) isPurgeDeclined = false
+  state.saveFailed = !result.isStored
+  state.storageUsage = result.chunkCount / ChunkBudget
+  // The legacy single cookie must not shadow the chunked data.
+  if (!state.saveFailed) deleteCookie(DiaryCookieName)
 }
 
 // --- Undo / redo history ----------------------------------------------------

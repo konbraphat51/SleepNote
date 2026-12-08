@@ -56,6 +56,12 @@ export const Locales = Object.freeze({
     notePlaceholder: 'Note…',
     importSuccess: 'Data imported.',
     importError: 'Failed to import data.',
+    purgeConfirm:
+      'Cookie storage is full. Delete the oldest month ({month}) to make room? This cannot be undone, so use "Export JSON" first if you want a backup.',
+    storageNearLimit:
+      'Cookie storage is {percent}% full. New entries may soon fail to save. Please back up with "Export JSON".',
+    saveFailed:
+      'Could not save to the browser cookie (storage full or cookies disabled). Please use "Export JSON" to back up your data.',
     importInvalid: 'Invalid file format.',
     cookieWarning:
       'Data is stored in a browser cookie (up to about 4 KB; limited). This means your data is never sent anywhere and stays on your device. If you want to keep it permanently, use "Export JSON".',
@@ -116,6 +122,12 @@ export const Locales = Object.freeze({
     notePlaceholder: 'メモ…',
     importSuccess: 'データを読み込みました。',
     importError: 'データの読み込みに失敗しました。',
+    purgeConfirm:
+      'Cookieの保存容量が満杯です。空きを作るため、最も古い月（{month}）のデータを削除しますか？元に戻せません。バックアップが必要な場合は先に「JSONを書き出す」を実行してください。',
+    storageNearLimit:
+      'Cookieの保存容量が{percent}%に達しています。まもなく新しい入力を保存できなくなる可能性があります。「JSONを書き出す」でバックアップしてください。',
+    saveFailed:
+      'ブラウザのCookieに保存できませんでした（容量超過、またはCookie無効）。「JSONを書き出す」でバックアップしてください。',
     importInvalid: 'ファイル形式が正しくありません。',
     cookieWarning:
       'データはブラウザのCookie（約4KBまで）に保存されます（上限有り）。つまり、このデータは外部へ送信されず、あなたの端末の中で完結します。もし永続的に保存したい場合は「JSONを書き出す」をご活用ください。',
