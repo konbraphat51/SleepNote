@@ -1,117 +1,108 @@
 // SleepNote — shared pointer gestures for painting slots: tap, drag, and right-click erase.
 
-import { ref } from "vue";
-import { useDiaryStore } from "./DiaryStore.js";
-import { SlotsPerDay } from "../Constants/DiaryConstants.js";
+import { ref } from 'vue'
+import { useDiaryStore } from './DiaryStore.js'
+import { SlotsPerDay } from '../Constants/DiaryConstants.js'
 
 // Find the slot cell under a pointer position; null when the pointer is not on a slot.
 function cellAt(clientX, clientY) {
-  const el = document.elementFromPoint(clientX, clientY);
-  const cell = el?.closest?.("[data-slot]");
-  if (!cell) return null;
-  return { day: Number(cell.dataset.day), slot: Number(cell.dataset.slot) };
+  const el = document.elementFromPoint(clientX, clientY)
+  const cell = el?.closest?.('[data-slot]')
+  if (!cell) return null
+  return { day: Number(cell.dataset.day), slot: Number(cell.dataset.slot) }
 }
 
 function toIndex({ day, slot }) {
-  return (day - 1) * SlotsPerDay + slot;
+  return (day - 1) * SlotsPerDay + slot
 }
 
 function fromIndex(index) {
   return {
     day: Math.floor(index / SlotsPerDay) + 1,
     slot: index % SlotsPerDay,
-  };
+  }
 }
 
 // Pointer handlers for any element holding [data-day][data-slot] cells in the visible month.
 export function usePaintGesture() {
-  const { state, applyActiveTool, tapActiveTool, clearSlot } = useDiaryStore();
+  const { state, applyActiveTool, tapActiveTool, clearSlot } = useDiaryStore()
 
-  const painting = ref(false);
+  const painting = ref(false)
   // Linear slot index (day-major) last painted in the current drag; null when not dragging.
-  let lastIndex = null;
+  let lastIndex = null
   // Touch tap waiting for pointerup; cancelled if the browser starts scrolling instead.
-  let pendingTap = null;
+  let pendingTap = null
 
   // Start a tap, an icon/mood write, or a drag stroke under the pointer.
   function onPointerDown(event) {
-    if (event.button !== 0) return;
-    const cell = cellAt(event.clientX, event.clientY);
-    if (!cell) return;
+    if (event.button !== 0) return
+    const cell = cellAt(event.clientX, event.clientY)
+    if (!cell) return
     // Touch without drag-paint: wait for pointerup so a swipe scrolls instead of painting.
-    if (event.pointerType === "touch" && !state.touchDragPaint) {
-      pendingTap = cell;
-      return;
+    if (event.pointerType === 'touch' && !state.touchDragPaint) {
+      pendingTap = cell
+      return
     }
-    if (state.activeTool.kind !== "state") {
-      applyActiveTool(state.viewYear, state.viewMonth, cell.day, cell.slot);
-      return;
+    if (state.activeTool.kind !== 'state') {
+      applyActiveTool(state.viewYear, state.viewMonth, cell.day, cell.slot)
+      return
     }
-    painting.value = true;
-    lastIndex = toIndex(cell);
-    applyActiveTool(state.viewYear, state.viewMonth, cell.day, cell.slot);
+    painting.value = true
+    lastIndex = toIndex(cell)
+    applyActiveTool(state.viewYear, state.viewMonth, cell.day, cell.slot)
   }
 
   // Paint every slot between the last painted one and this cell, so fast or off-row moves leave no gaps.
   function paintTo(cell) {
-    const target = toIndex(cell);
-    const step = target >= lastIndex ? 1 : -1;
+    const target = toIndex(cell)
+    const step = target >= lastIndex ? 1 : -1
     for (let i = lastIndex + step; i !== target + step; i += step) {
-      const { day, slot } = fromIndex(i);
-      applyActiveTool(state.viewYear, state.viewMonth, day, slot);
+      const { day, slot } = fromIndex(i)
+      applyActiveTool(state.viewYear, state.viewMonth, day, slot)
     }
-    lastIndex = target;
+    lastIndex = target
   }
 
   // Continue a drag stroke; returns the cell under the pointer, or null when off a slot.
   function onPointerMove(event) {
-    const cell = cellAt(event.clientX, event.clientY);
-    if (!cell) return null;
-    if (
-      painting.value &&
-      state.activeTool.kind === "state" &&
-      lastIndex !== null
-    ) {
-      paintTo(cell);
+    const cell = cellAt(event.clientX, event.clientY)
+    if (!cell) return null
+    if (painting.value && state.activeTool.kind === 'state' && lastIndex !== null) {
+      paintTo(cell)
     }
-    return cell;
+    return cell
   }
 
   // A lifted touch that never turned into a scroll counts as a tap (tapping a filled slot clears it).
   function onPointerUp() {
     if (pendingTap) {
-      tapActiveTool(
-        state.viewYear,
-        state.viewMonth,
-        pendingTap.day,
-        pendingTap.slot,
-      );
-      pendingTap = null;
+      tapActiveTool(state.viewYear, state.viewMonth, pendingTap.day, pendingTap.slot)
+      pendingTap = null
     }
-    stopPainting();
+    stopPainting()
   }
 
   function onPointerCancel() {
-    pendingTap = null;
-    stopPainting();
+    pendingTap = null
+    stopPainting()
   }
 
   function onPointerLeave() {
-    pendingTap = null;
-    stopPainting();
+    pendingTap = null
+    stopPainting()
   }
 
   function stopPainting() {
-    painting.value = false;
-    lastIndex = null;
+    painting.value = false
+    lastIndex = null
   }
 
   // Right-click a slot to erase its fill, icons, and mood score (same as the eraser tool).
   function onContextMenu(event) {
-    const cell = cellAt(event.clientX, event.clientY);
-    if (!cell) return;
-    event.preventDefault();
-    clearSlot(state.viewYear, state.viewMonth, cell.day, cell.slot);
+    const cell = cellAt(event.clientX, event.clientY)
+    if (!cell) return
+    event.preventDefault()
+    clearSlot(state.viewYear, state.viewMonth, cell.day, cell.slot)
   }
 
   return {
@@ -121,5 +112,5 @@ export function usePaintGesture() {
     onPointerCancel,
     onPointerLeave,
     onContextMenu,
-  };
+  }
 }
