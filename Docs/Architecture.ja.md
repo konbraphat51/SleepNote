@@ -68,7 +68,7 @@ App.vue
 
 ## 操作フロー
 
-- **ドラッグ塗り** — `MonthGrid` はボード上の `pointerdown` / `pointermove` / `pointerup` / `pointerleave` を監視します。セル（`[data-slot]`）上での左ボタン `pointerdown` はアクティブなツールを適用し、状態ツールなら開始した日（`paintDay`）を記録して `painting = true` に設定します。`painting` 中は `pointermove` で通過したセルにツールを適用しますが、ドラッグを開始した日（行）の中だけで、誤って他の日へドラッグしても塗られません。アイコンツールは単発クリックで適用されます（ドラッグなし）。
+- **ドラッグ塗り** — `MonthGrid` はボード上の `pointerdown` / `pointermove` / `pointerup` / `pointerleave` を監視します。セル（`[data-slot]`）上での左ボタン `pointerdown` はアクティブなツールを適用し、状態ツールなら開始スロット（`lastIndex`、日優先の通し番号）を記録して `painting = true` に設定します。`painting` 中は `pointermove` で、直前に塗ったスロットからポインタ下のセルまでの全スロットにツールを適用します。素早い移動や他の行へのぶれがあっても歯抜けにならず、日をまたいで次の行まで塗り続けられます。アイコンツールは単発クリックで適用されます（ドラッグなし）。
 - **右クリックで消去** — スロットを右クリック（`contextmenu`）すると `DiaryStore.clearSlot` を呼びます。消しゴムツールと同じ動作で、そのスロットの塗り・アイコン・気分の数値をすべて消去します。ボード上ではブラウザ標準のコンテキストメニューを抑止します。
 - **アイコンのトグル** — アイコンツール選択中にスロットをクリックすると `toggleIconAt` が呼ばれ、無ければ追加、あれば削除します。
 - **睡眠時間の合計** — 各 `DayRow` は自分の日の `S`（睡眠）スロット数を数え、日付ラベルの次の列に `HH:MM` で表示します。ストアから毎回計算されるため、塗り操作・元に戻す/やり直しに即時追従します。カウントするのは固定の睡眠塗りのみで、在床覚醒・活動中眠気・記録忘れ・カスタム塗りは含みません。
@@ -178,16 +178,16 @@ sequenceDiagram
 
     U->>M: [data-slot] 上で pointerdown
     M->>M: cellAt(x, y) → { day, slot }
-    M->>M: painting = true; paintDay = day
+    M->>M: painting = true; lastIndex = index
     M->>S: applyActiveTool(year, month, day, slot)
     S->>S: setSlotState(...)
     S->>C: saveDiary()（即時）
     C->>C: writeChunkedCookie('sleepnote_diary', json)
 
     U->>M: 同じ日（行）の中で pointermove
-    M->>S: applyActiveTool(...)（day == paintDay のときのみ）
+    M->>S: applyActiveTool(...)（lastIndex からの全スロット）
     S->>C: saveDiary()（即時）
 
     U->>M: pointerup
-    M->>M: painting = false; paintDay = null
+    M->>M: painting = false; lastIndex = null
 ```

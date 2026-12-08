@@ -2,6 +2,7 @@
 
 import { ref } from 'vue'
 import { useDiaryStore } from './DiaryStore.js'
+import { SlotsPerDay } from '../Constants/DiaryConstants.js'
 
 // Find the slot cell under a pointer position; null when the pointer is not on a slot.
 function cellAt(clientX, clientY) {
@@ -11,13 +12,21 @@ function cellAt(clientX, clientY) {
   return { day: Number(cell.dataset.day), slot: Number(cell.dataset.slot) }
 }
 
+function toIndex({ day, slot }) {
+  return (day - 1) * SlotsPerDay + slot
+}
+
+function fromIndex(index) {
+  return { day: Math.floor(index / SlotsPerDay) + 1, slot: index % SlotsPerDay }
+}
+
 // Pointer handlers for any element holding [data-day][data-slot] cells in the visible month.
 export function usePaintGesture() {
   const { state, applyActiveTool, tapActiveTool, clearSlot } = useDiaryStore()
 
   const painting = ref(false)
-  // Day the current paint drag started on; a drag only paints within this day.
-  let paintDay = null
+  // Linear slot index (day-major) last painted in the current drag; null when not dragging.
+  let lastIndex = null
   // Touch tap waiting for pointerup; cancelled if the browser starts scrolling instead.
   let pendingTap = null
 
@@ -36,16 +45,27 @@ export function usePaintGesture() {
       return
     }
     painting.value = true
-    paintDay = cell.day
+    lastIndex = toIndex(cell)
     applyActiveTool(state.viewYear, state.viewMonth, cell.day, cell.slot)
+  }
+
+  // Paint every slot between the last painted one and this cell, so fast or off-row moves leave no gaps.
+  function paintTo(cell) {
+    const target = toIndex(cell)
+    const step = target >= lastIndex ? 1 : -1
+    for (let i = lastIndex + step; i !== target + step; i += step) {
+      const { day, slot } = fromIndex(i)
+      applyActiveTool(state.viewYear, state.viewMonth, day, slot)
+    }
+    lastIndex = target
   }
 
   // Continue a drag stroke; returns the cell under the pointer, or null when off a slot.
   function onPointerMove(event) {
     const cell = cellAt(event.clientX, event.clientY)
     if (!cell) return null
-    if (painting.value && state.activeTool.kind === 'state' && cell.day === paintDay) {
-      applyActiveTool(state.viewYear, state.viewMonth, cell.day, cell.slot)
+    if (painting.value && state.activeTool.kind === 'state' && lastIndex !== null) {
+      paintTo(cell)
     }
     return cell
   }
@@ -71,7 +91,7 @@ export function usePaintGesture() {
 
   function stopPainting() {
     painting.value = false
-    paintDay = null
+    lastIndex = null
   }
 
   // Right-click a slot to erase its fill, icons, and mood score (same as the eraser tool).
