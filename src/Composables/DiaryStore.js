@@ -18,7 +18,7 @@ import {
   writeChunkedCookie,
   countChunkedCookie,
 } from '../Utils/CookieUtil.js'
-import { Locale } from '../I18n/Locales.js'
+import { Locale, translate } from '../I18n/Locales.js'
 
 const DiaryCookieName = 'sleepnote_diary'
 const LanguageCookieName = 'sleepnote_language'
@@ -78,11 +78,44 @@ const state = reactive({
   storageUsage: countChunkedCookie(DiaryCookieName) / ChunkBudget,
 })
 
+// Set once the user declines a purge, so the dialog is not repeated on every input.
+let isPurgeDeclined = false
+
+// Write the diary document to the cookies.
+function writeDiaryCookie() {
+  return writeChunkedCookie(DiaryCookieName, JSON.stringify(state.diary))
+}
+
+// Whether a write did not fit within the budget or was refused by the browser.
+function isStorageFull(result) {
+  return !result.isStored || result.chunkCount > ChunkBudget
+}
+
+// Key of the oldest month, or null when at most one month remains (never purge the last).
+function findOldestMonthKey() {
+  const keys = Object.keys(state.diary.months).sort()
+  return keys.length > 1 ? keys[0] : null
+}
+
 // Persist the diary document to the cookie right away, on every mutation.
 function saveDiary() {
-  const { isStored, chunkCount } = writeChunkedCookie(DiaryCookieName, JSON.stringify(state.diary))
-  state.saveFailed = !isStored
-  state.storageUsage = chunkCount / ChunkBudget
+  let result = writeDiaryCookie()
+  // Full: offer to discard the oldest month until the diary fits (or the user declines).
+  while (isStorageFull(result) && !isPurgeDeclined) {
+    const oldestKey = findOldestMonthKey()
+    if (oldestKey === null) break
+    if (!window.confirm(translate(state.language, 'purgeConfirm').replace('{month}', oldestKey))) {
+      isPurgeDeclined = true
+      break
+    }
+    delete state.diary.months[oldestKey]
+    // History snapshots may still hold the discarded month.
+    resetHistory()
+    result = writeDiaryCookie()
+  }
+  if (!isStorageFull(result)) isPurgeDeclined = false
+  state.saveFailed = !result.isStored
+  state.storageUsage = result.chunkCount / ChunkBudget
   // The legacy single cookie must not shadow the chunked data.
   if (!state.saveFailed) deleteCookie(DiaryCookieName)
 }
