@@ -8,7 +8,7 @@ SleepNote is a browser-based sleep diary. It shows one month per page and one da
 - **Three icons** per slot: Medication (capsule), Meal (fork & knife), and Coffee (cup with steam)
 - **Cookie storage** with JSON export/import backup
 - **Undo / Redo** — revert or re-apply edits (toolbar buttons and Ctrl+Z / Ctrl+Shift+Z)
-- **PDF per month** via the browser print dialog (A4 landscape)
+- **PDF per month** via the browser print dialog (A4 landscape), or **PNG** image of the month
 - **Tooltip** on hover showing the slot's date/time
 - **Hover crosshair** — the hovered slot's row and column are lightly highlighted
 - **Paint by dragging** — a drag paints only within the day row it started on, so a stray drag into another day leaves it untouched
@@ -50,6 +50,10 @@ pnpm dev
 ## Data storage
 
 Diary data is stored in browser cookies (`sleepnote_diary_*`). A single cookie holds only about 4 KB, so the data is split across several cookies; browsers still cap the number and total size of cookies per site, so very long histories can reach the limit (a warning is shown when usage reaches 80% of the budget, and if saving fails; when full, you are asked whether to delete the oldest month). Use **Export JSON** in the toolbar to download a full backup, and **Import JSON** to restore it. The UI language is kept in a separate `sleepnote_language` cookie.
+
+## PNG export
+
+Click **Save PNG** in the toolbar to download the visible month (or the day in Day view) together with the legend as an image named `sleepnote-YYYY-MM.png`. The image always uses the light palette, even when the OS is in dark mode, and shows all 48 columns regardless of the window size.
 
 ## PDF export
 

@@ -4,7 +4,7 @@
 
 ```
 App.vue
-├── DiaryToolbar.vue   — month navigation, paint tools, icons, JSON/PDF, language toggle
+├── DiaryToolbar.vue   — month navigation, paint tools, icons, JSON/PDF/PNG, language toggle
 ├── MonthGrid.vue      — month board (hour header + day rows); handles drag-paint and tooltip
 │   └── DayRow.vue     — one day: date label + sleep total (HH:MM) + 48 slot cells
 │       └── SlotCell.vue — one 30-minute slot: fill pattern + optional icons
@@ -92,6 +92,10 @@ All colors live in CSS custom properties in `src/assets/main.css`. The `:root` b
 ## PDF / print
 
 PDF is produced by the browser's own print dialog (Save as PDF), not by a library: `DiaryToolbar` calls `window.print()`. `src/assets/main.css` defines an `@media print` block with `@page { size: A4 landscape; margin: 10mm }`. It hides every `.no-print` element (header, toolbar, warning) and cleans up the grid borders/overflow; the month board prints together with a compact legend so everything fits on one A4 page. `print-color-adjust: exact` forces the background fills, and the seven patterns (solid / diagonal hatch / dots / question mark, plus horizontal bars / vertical stripes / checkerboard for the user-defined fills) are chosen to stay distinguishable in black and white.
+
+## PNG export
+
+`DiaryToolbar` calls `exportPng()` from `src/Utils/PngExport.js`, which renders the `#capture-area` element (board or day view plus legend, wrapped in `App.vue`) with `html-to-image` at 2x. While rendering, `<html>` gets the `is-capturing` class: `main.css` then disables the dark palette, fixes the month board at 1400px, and removes scrolling, sticky columns, and the hover highlight. The class is removed afterwards.
 
 ## Class diagram
 

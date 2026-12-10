@@ -4,7 +4,7 @@
 
 ```
 App.vue
-├── DiaryToolbar.vue   — 月移動・塗りツール・アイコン・JSON/PDF・言語切り替え
+├── DiaryToolbar.vue   — 月移動・塗りツール・アイコン・JSON/PDF/PNG・言語切り替え
 ├── MonthGrid.vue      — 月ボード（時刻ヘッダー + 日行）。ドラッグ塗りとツールチップを処理
 │   └── DayRow.vue     — 1日分: 日付ラベル + 睡眠時間合計(HH:MM) + 48スロットのセル
 │       └── SlotCell.vue — 30分1スロット: 塗りパターン + 任意のアイコン
@@ -92,6 +92,10 @@ App.vue
 ## PDF / 印刷
 
 PDFはライブラリではなくブラウザの印刷ダイアログ（PDFに保存）で生成します。`DiaryToolbar` が `window.print()` を呼び出します。`src/assets/main.css` の `@media print` ブロックは `@page { size: A4 landscape; margin: 10mm }` を定義し、`.no-print` 要素（ヘッダー・ツールバー・警告）を非表示にし、月ボードにコンパクトな凡例を添えて1ページ（A4）に収まるようグリッドの枠線とオーバーフローを整えます。`print-color-adjust: exact` で背景の塗りを強制し、7つのパターン（塗りつぶし / 斜線ハッチ / ドット / 「？」マークに加え、カスタム塗りの横線 / 縦縞 / チェッカー）はモノクロ印刷でも区別できるよう設計されています。
+
+## PNG書き出し
+
+`DiaryToolbar` が `src/Utils/PngExport.js` の `exportPng()` を呼び出し、`html-to-image` で `#capture-area`（`App.vue` でラップした月ボード／日表示と凡例）を2倍解像度で描画します。描画中は `<html>` に `is-capturing` クラスを付け、`main.css` がダークパレットを無効化し、月ボードを1400px固定にし、スクロール・sticky列・ホバー強調を外します。描画後にクラスは削除されます。
 
 ## クラス図
 
