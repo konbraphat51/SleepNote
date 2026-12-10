@@ -75,7 +75,7 @@ button {
 }
 
 @media screen and (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.is-capturing) {
     color-scheme: dark;
 
     --color-text: #e5e7eb;
@@ -400,6 +400,39 @@ button {
     height: 22px;
     font-size: 16px;
   }
+}
+
+/* --- PNG capture rules: the same light, unclipped layout as print, at a fixed width --- */
+
+.is-capturing .capture-area {
+  padding: 8px;
+  background: #ffffff;
+}
+
+/* The month board needs a fixed width so that all 48 columns fit regardless of the window. */
+.is-capturing .capture-area:has(.month-grid) {
+  width: 1400px;
+}
+
+.is-capturing .diary-board {
+  overflow: visible;
+}
+
+.is-capturing .diary-row {
+  grid-template-columns:
+    var(--diary-label-col) var(--diary-total-col) repeat(var(--diary-cols), minmax(0, 1fr))
+    var(--diary-notes-col);
+}
+
+.is-capturing .diary-label,
+.is-capturing .diary-total,
+.is-capturing .diary-note-head,
+.is-capturing .day-row__note {
+  position: static;
+}
+
+.is-capturing .slot-cell--highlight::after {
+  display: none;
 }
 
 /* --- Print rules --------------------------------------------------------- */

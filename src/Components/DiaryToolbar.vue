@@ -8,6 +8,7 @@ import { formatMonthKey } from '../Utils/TimeUtil.js'
 import { SlotState, IconType, CustomFillStates } from '../Constants/DiaryConstants.js'
 import { Locale } from '../I18n/Locales.js'
 import { parseMood } from '../Utils/MoodUtil.js'
+import { exportPng } from '../Utils/PngExport.js'
 
 export default {
   name: 'DiaryToolbar',
@@ -92,6 +93,19 @@ export default {
       window.print()
     }
 
+    // Save the visible month (or day) as a PNG image.
+    async function onExportPng() {
+      const suffix =
+        state.viewMode === 'day'
+          ? `${formatMonthKey(state.viewYear, state.viewMonth)}-day`
+          : formatMonthKey(state.viewYear, state.viewMonth)
+      try {
+        await exportPng(`sleepnote-${suffix}.png`)
+      } catch {
+        showNotice(t('exportPngFailed'))
+      }
+    }
+
     return {
       state,
       t,
@@ -112,6 +126,7 @@ export default {
       onImportClick,
       onImportChange,
       onExportPdf,
+      onExportPng,
       customFills,
       getCustomLabel,
       onCustomLabelInput,
@@ -292,6 +307,7 @@ export default {
       <button class="toolbar__btn" @click="onExportJson">{{ t('exportJson') }}</button>
       <button class="toolbar__btn" @click="onImportClick">{{ t('importJson') }}</button>
       <button class="toolbar__btn" @click="onExportPdf">{{ t('exportPdf') }}</button>
+      <button class="toolbar__btn" @click="onExportPng">{{ t('exportPng') }}</button>
       <button
         class="toolbar__btn"
         @click="setLanguage(state.language === Locale.Ja ? Locale.En : Locale.Ja)"
