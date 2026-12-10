@@ -338,6 +338,40 @@ function clearSlot(year, monthIndex, day, slotIndex) {
   if (hasMood) setMoodAt(year, monthIndex, day, slotIndex, null)
 }
 
+// Capture the fill, icons, and mood score of one slot so a drag stroke can restore it later.
+function captureSlot(year, monthIndex, day, slotIndex) {
+  const month = state.diary.months[formatMonthKey(year, monthIndex)]
+  return {
+    fill: getSlotState(year, monthIndex, day, slotIndex),
+    icons: (month?.icons ?? [])
+      .filter((icon) => icon.day === day && icon.slot === slotIndex)
+      .map((icon) => ({ ...icon })),
+    mood: getMoodAt(year, monthIndex, day, slotIndex),
+  }
+}
+
+// Put a slot back to a snapshot taken by captureSlot.
+function restoreSlot(year, monthIndex, day, slotIndex, snapshot) {
+  const month = state.diary.months[formatMonthKey(year, monthIndex)]
+  if (!month) return
+  if (getSlotState(year, monthIndex, day, slotIndex) !== snapshot.fill) {
+    setSlotState(year, monthIndex, day, slotIndex, snapshot.fill)
+  }
+  if (getMoodAt(year, monthIndex, day, slotIndex) !== snapshot.mood) {
+    setMoodAt(year, monthIndex, day, slotIndex, snapshot.mood)
+  }
+  const current = getIconsAt(year, monthIndex, day, slotIndex)
+  const isSameIcons =
+    current.length === snapshot.icons.length &&
+    current.every((icon) => snapshot.icons.some((saved) => saved.type === icon.type))
+  if (!isSameIcons) {
+    markDirty()
+    month.icons = month.icons.filter((icon) => !(icon.day === day && icon.slot === slotIndex))
+    month.icons.push(...snapshot.icons.map((icon) => ({ ...icon })))
+    saveDiary()
+  }
+}
+
 // Apply the active tool to a single slot.
 function applyActiveTool(year, monthIndex, day, slotIndex) {
   const tool = state.activeTool
@@ -473,6 +507,8 @@ export function useDiaryStore() {
     applyActiveTool,
     tapActiveTool,
     clearSlot,
+    captureSlot,
+    restoreSlot,
     getSleepMinutes,
     openDayView,
     setViewMode,
