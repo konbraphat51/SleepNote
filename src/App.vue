@@ -8,6 +8,7 @@ import DiaryToolbar from './Components/DiaryToolbar.vue'
 import DiaryLegend from './Components/DiaryLegend.vue'
 import MonthGrid from './Components/MonthGrid.vue'
 import DayFocus from './Components/DayFocus.vue'
+import { CaptureAreaId } from './Utils/PngExport.js'
 
 export default {
   name: 'App',
@@ -39,7 +40,7 @@ export default {
 
     const repositoryUrl = 'https://github.com/konbraphat51/SleepNote'
 
-    return { state, t, repositoryUrl }
+    return { state, t, repositoryUrl, CaptureAreaId }
   },
 }
 </script>
@@ -59,10 +60,12 @@ export default {
       {{ t('storageNearLimit', { percent: Math.round(state.storageUsage * 100) }) }}
     </p>
 
-    <MonthGrid v-if="state.viewMode === 'month'" />
-    <DayFocus v-else />
+    <div :id="CaptureAreaId" class="capture-area">
+      <MonthGrid v-if="state.viewMode === 'month'" />
+      <DayFocus v-else />
 
-    <DiaryLegend />
+      <DiaryLegend />
+    </div>
 
     <p class="app__warning no-print">
       {{ t('cookieWarning') }}
