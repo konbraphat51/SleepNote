@@ -212,6 +212,10 @@ button {
   background-color: var(--color-surface);
 }
 
+.swatch--now {
+  background-color: var(--color-now-slot);
+}
+
 /* --- Diary board layout -------------------------------------------------- */
 /* The header row and every day row share the same column grid. */
 
@@ -448,7 +452,8 @@ button {
 }
 
 .is-capturing .slot-cell--highlight::after,
-.is-capturing .slot-cell__now {
+.is-capturing .slot-cell__now,
+.is-capturing .legend .legend__item--now {
   display: none;
 }
 

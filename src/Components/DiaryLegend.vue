@@ -33,6 +33,7 @@ export default {
     <span v-for="fill in customFills" :key="fill.key" class="legend__item">
       <span class="swatch" :class="`fill-${fill.key}`"></span>{{ fill.label }}
     </span>
+    <span class="legend__item legend__item--now"><span class="swatch swatch--now"></span>{{ t('legendNow') }}</span>
     <span class="legend__item"><strong>1–10</strong>{{ t('legendMood') }}</span>
     <span class="legend__item">
       <svg viewBox="0 0 24 24" class="legend__icon" aria-hidden="true">
@@ -88,6 +89,11 @@ export default {
 }
 
 @media print {
+  /* The current-time highlight is not drawn in print, so its legend entry is hidden too. */
+  .legend__item--now {
+    display: none;
+  }
+
   .legend {
     margin-top: 4px;
     padding: 4px 0;
