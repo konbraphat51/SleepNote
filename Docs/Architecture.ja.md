@@ -7,7 +7,7 @@ App.vue
 ├── DiaryToolbar.vue   — 月移動・塗りツール・アイコン・JSON/PDF/PNG・言語切り替え
 ├── MonthGrid.vue      — 月ボード（時刻ヘッダー + 日行）。ドラッグ塗りとツールチップを処理
 │   └── DayRow.vue     — 1日分: 日付ラベル + 睡眠時間合計(HH:MM) + 48スロットのセル
-│       └── SlotCell.vue — 30分1スロット: 塗りパターン + 任意のアイコン
+│       └── SlotCell.vue — 30分1スロット: 塗りパターン + 任意のアイコン + 現在時刻のオーバーレイ
 ├── DayFocus.vue       — 1日表示: 48スロットを時刻付きの縦長リストで表示（日表示では MonthGrid の代わりに表示）
 └── DiaryLegend.vue    — 塗りパターンとアイコンの凡例
 ```
@@ -73,6 +73,7 @@ App.vue
 - **アイコンのトグル** — アイコンツール選択中にスロットをクリックすると `toggleIconAt` が呼ばれ、無ければ追加、あれば削除します。
 - **睡眠時間の合計** — 各 `DayRow` は自分の日の `S`（睡眠）スロット数を数え、日付ラベルの次の列に `HH:MM` で表示します。ストアから毎回計算されるため、塗り操作・元に戻す/やり直しに即時追従します。カウントするのは固定の睡眠塗りのみで、在床覚醒・活動中眠気・記録忘れ・カスタム塗りは含みません。
 - **気分スコア** — ツールバーの「気分」ツールには数値入力欄があり、数値を入力するとツールが選択され、スロットをクリックするとその数値が書き込まれます（`DiaryStore.setMoodAt`）。数値はスロット内に表示されます。アイコンと同様に1クリックで適用され（ドラッグ不可）、同じ数値のスロットをもう一度クリックすると消去されます。`MoodUtil.parseMood` が入力を正規化します（数字のみ、`0` は `10` に、10を超える値は最後に入力した1桁を採用）。書き込む数値（`state.moodScore`）はUI専用の状態です。
+- **現在時刻のハイライト** — `Composables/CurrentTime.js` の `useCurrentTime()` は30秒ごとに更新される共有の `ref` を返します。`DayRow` と `DayFocus` は `getSlotIndexAt()` で現在時刻のスロットを求め、今日の行・日では該当する `SlotCell` に `current` を渡して半透明の黄色オーバーレイ（`.slot-cell__now`）を描画します。オーバーレイは専用要素のため、塗りパターンの `::before`（記録忘れの「？」）とは競合しません。
 - **ホバーのクロスヘア** — `pointermove` で `MonthGrid` は `document.elementFromPoint` によりホバー中のセルを特定し、`11/5 (水) 04:00` のようなツールチップを表示します。さらに、ホバー中のセルの行と列を薄くハイライトします（該当日の行と該当スロットの列のセルに `slot-cell--highlight` オーバーレイを付与）。
 - **元に戻す / やり直す** — ストアはスナップショット履歴（`past` / `future` スタック）を保持し、500ms以内の連続した変更（ドラッグ）は1つのUndoステップにまとめます。ツールバーのボタンと Ctrl+Z / Ctrl+Shift+Z で操作します。
 
@@ -91,11 +92,11 @@ App.vue
 
 ## PDF / 印刷
 
-PDFはライブラリではなくブラウザの印刷ダイアログ（PDFに保存）で生成します。`DiaryToolbar` が `window.print()` を呼び出します。`src/assets/main.css` の `@media print` ブロックは `@page { size: A4 landscape; margin: 10mm }` を定義し、`.no-print` 要素（ヘッダー・ツールバー・警告）を非表示にし、月ボードにコンパクトな凡例を添えて1ページ（A4）に収まるようグリッドの枠線とオーバーフローを整えます。`print-color-adjust: exact` で背景の塗りを強制し、7つのパターン（塗りつぶし / 斜線ハッチ / ドット / 「？」マークに加え、カスタム塗りの横線 / 縦縞 / チェッカー）はモノクロ印刷でも区別できるよう設計されています。
+PDFはライブラリではなくブラウザの印刷ダイアログ（PDFに保存）で生成します。`DiaryToolbar` が `window.print()` を呼び出します。`src/assets/main.css` の `@media print` ブロックは `@page { size: A4 landscape; margin: 10mm }` を定義し、`.no-print` 要素（ヘッダー・ツールバー・警告）を非表示にし、月ボードにコンパクトな凡例を添えて1ページ（A4）に収まるようグリッドの枠線とオーバーフローを整えます。`print-color-adjust: exact` で背景の塗りを強制し、7つのパターン（塗りつぶし / 斜線ハッチ / ドット / 「？」マークに加え、カスタム塗りの横線 / 縦縞 / チェッカー）はモノクロ印刷でも区別できるよう設計されています。現在時刻のハイライトと凡例の項目は印刷時に非表示です。
 
 ## PNG書き出し
 
-`DiaryToolbar` が `src/Utils/PngExport.js` の `exportPng()` を呼び出し、`html-to-image` で `#capture-area`（`App.vue` でラップした月ボード／日表示と凡例）を2倍解像度で描画します。描画中は `<html>` に `is-capturing` クラスを付け、`main.css` がダークパレットを無効化し、月ボードを1400px固定にし、スクロール・sticky列・ホバー強調を外します。描画後にクラスは削除されます。
+`DiaryToolbar` が `src/Utils/PngExport.js` の `exportPng()` を呼び出し、`html-to-image` で `#capture-area`（`App.vue` でラップした月ボード／日表示と凡例）を2倍解像度で描画します。描画中は `<html>` に `is-capturing` クラスを付け、`main.css` がダークパレットを無効化し、月ボードを1400px固定にし、スクロール・sticky列・ホバー強調と、現在時刻のハイライト（凡例の項目を含む）を外します。描画後にクラスは削除されます。
 
 ## クラス図
 
@@ -125,12 +126,14 @@ classDiagram
     class DayRow {
         +day
         +isToday
+        +currentSlotIndex
     }
     class SlotCell {
         +day
         +slot
         +state
         +icons
+        +current
     }
     class DiaryLegend {
         +t(key)
