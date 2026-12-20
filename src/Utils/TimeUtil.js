@@ -38,3 +38,13 @@ export function formatDuration(totalMinutes) {
 export function getWeekday(year, monthIndex, day) {
   return new Date(year, monthIndex, day).getDay()
 }
+
+// Index (0..47) of the 30-minute slot that contains the given local time.
+export function getSlotIndexAt(date) {
+  return Math.floor((date.getHours() * 60 + date.getMinutes()) / MinutesPerSlot)
+}
+
+// Whether the calendar day (month is 0-based) is the same local day as date.
+export function isSameDay(year, monthIndex, day, date) {
+  return year === date.getFullYear() && monthIndex === date.getMonth() && day === date.getDate()
+}

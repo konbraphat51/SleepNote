@@ -11,6 +11,7 @@ SleepNote is a browser-based sleep diary. It shows one month per page and one da
 - **PDF per month** via the browser print dialog (A4 landscape), or **PNG** image of the month
 - **Tooltip** on hover showing the slot's date/time
 - **Hover crosshair** — the hovered slot's row and column are lightly highlighted
+- **Current time** — the slot containing the current time is shaded yellow on today's row (month view) and in Day view; it is not included in PDF or PNG output
 - **Paint by dragging** — a drag paints only within the day row it started on, so a stray drag into another day leaves it untouched
 - **Right-click to erase** — right-click a slot to clear its fill, icons and mood score (same result as the eraser tool)
 - **Mood score per slot** — type a 1–10 number in the toolbar (0 gives 10) and click a slot to write it

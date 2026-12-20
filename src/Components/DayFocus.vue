@@ -6,7 +6,14 @@ import { useDiaryStore } from '../Composables/DiaryStore.js'
 import { usePaintGesture } from '../Composables/PaintGesture.js'
 import { useI18n } from '../I18n/useI18n.js'
 import { SlotsPerDay } from '../Constants/DiaryConstants.js'
-import { formatSlotTime, formatDuration, getWeekday } from '../Utils/TimeUtil.js'
+import {
+  formatSlotTime,
+  formatDuration,
+  getWeekday,
+  getSlotIndexAt,
+  isSameDay,
+} from '../Utils/TimeUtil.js'
+import { useCurrentTime } from '../Composables/CurrentTime.js'
 import SlotCell from './SlotCell.vue'
 
 export default {
@@ -28,6 +35,13 @@ export default {
 
     const slotIndices = Array.from({ length: SlotsPerDay }, (_, i) => i)
 
+    const now = useCurrentTime()
+    // Highlight the current slot only when the focused day is today.
+    const isFocusToday = computed(() =>
+      isSameDay(state.viewYear, state.viewMonth, state.focusDay, now.value),
+    )
+    const currentSlotIndex = computed(() => getSlotIndexAt(now.value))
+
     const dateTitle = computed(() => {
       const weekday = t('weekdaysShort')[getWeekday(state.viewYear, state.viewMonth, state.focusDay)]
       return `${state.viewMonth + 1}/${state.focusDay} (${weekday})`
@@ -48,6 +62,8 @@ export default {
       slotIndices,
       dateTitle,
       sleepTotal,
+      isFocusToday,
+      currentSlotIndex,
       formatSlotTime,
       getSlotState,
       getIconsAt,
@@ -110,6 +126,7 @@ export default {
           :state="getSlotState(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
           :icons="getIconsAt(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
           :mood="getMoodAt(state.viewYear, state.viewMonth, state.focusDay, slotIndex)"
+          :current="isFocusToday && slotIndex === currentSlotIndex"
         />
       </div>
     </div>

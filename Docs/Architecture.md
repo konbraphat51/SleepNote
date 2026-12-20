@@ -7,7 +7,7 @@ App.vue
 ├── DiaryToolbar.vue   — month navigation, paint tools, icons, JSON/PDF/PNG, language toggle
 ├── MonthGrid.vue      — month board (hour header + day rows); handles drag-paint and tooltip
 │   └── DayRow.vue     — one day: date label + sleep total (HH:MM) + 48 slot cells
-│       └── SlotCell.vue — one 30-minute slot: fill pattern + optional icons
+│       └── SlotCell.vue — one 30-minute slot: fill pattern + optional icons + current-time overlay
 ├── DayFocus.vue       — single-day view: 48 time-labelled slots as a tall list (shown instead of MonthGrid in Day mode)
 └── DiaryLegend.vue    — legend of fill patterns and icons
 ```
@@ -73,6 +73,7 @@ Persistence: every mutation calls `saveDiary()`, which immediately writes `JSON.
 - **Icon toggle** — with an icon tool active, clicking a slot calls `toggleIconAt`, which adds the icon if absent and removes it if present.
 - **Sleep total** — each `DayRow` counts its own `S` (sleep) slots and shows the sum as `HH:MM` in the column after the day label. It is computed from the store on every change, so it updates while painting and on undo/redo. Only the fixed sleep fill counts; awake-in-bed, sleepiness, forgot and custom fills do not.
 - **Mood score** — the toolbar's Mood tool has a numeric field; typing a score selects the tool, and clicking a slot writes that score (`DiaryStore.setMoodAt`), shown as a number inside the slot. Like icons it applies on a single click (no drag), and clicking a slot that already has the same score clears it. `MoodUtil.parseMood` normalizes input: digits only, `0` becomes `10`, and a value over 10 keeps the last typed digit. The score to write (`state.moodScore`) is UI-only.
+- **Current-time highlight** — `useCurrentTime()` (`Composables/CurrentTime.js`) returns a shared ref that refreshes every 30 seconds. `DayRow` and `DayFocus` map it to a slot with `getSlotIndexAt()`; on today's row or day, the matching `SlotCell` receives `current` and draws a translucent yellow overlay (`.slot-cell__now`). The overlay is its own element, so the fill patterns' `::before` content (the “?” on Forgot) is unaffected.
 - **Tooltip and hover crosshair** — on `pointermove`, `MonthGrid` resolves the hovered cell with `document.elementFromPoint` and shows a tooltip such as `11/5 (Wed) 04:00`; the hovered cell's row and column are lightly highlighted (`slot-cell--highlight`) by passing the hovered day/slot down to `DayRow` / `SlotCell`.
 - **Undo / Redo** — the store keeps a snapshot history (`past` / `future` stacks); mutations within 500 ms (a drag) coalesce into a single undo step. Toolbar buttons and Ctrl+Z / Ctrl+Shift+Z trigger undo/redo.
 
@@ -91,11 +92,11 @@ All colors live in CSS custom properties in `src/assets/main.css`. The `:root` b
 
 ## PDF / print
 
-PDF is produced by the browser's own print dialog (Save as PDF), not by a library: `DiaryToolbar` calls `window.print()`. `src/assets/main.css` defines an `@media print` block with `@page { size: A4 landscape; margin: 10mm }`. It hides every `.no-print` element (header, toolbar, warning) and cleans up the grid borders/overflow; the month board prints together with a compact legend so everything fits on one A4 page. `print-color-adjust: exact` forces the background fills, and the seven patterns (solid / diagonal hatch / dots / question mark, plus horizontal bars / vertical stripes / checkerboard for the user-defined fills) are chosen to stay distinguishable in black and white.
+PDF is produced by the browser's own print dialog (Save as PDF), not by a library: `DiaryToolbar` calls `window.print()`. `src/assets/main.css` defines an `@media print` block with `@page { size: A4 landscape; margin: 10mm }`. It hides every `.no-print` element (header, toolbar, warning) and cleans up the grid borders/overflow; the month board prints together with a compact legend so everything fits on one A4 page. `print-color-adjust: exact` forces the background fills, and the seven patterns (solid / diagonal hatch / dots / question mark, plus horizontal bars / vertical stripes / checkerboard for the user-defined fills) are chosen to stay distinguishable in black and white. The current-time highlight and its legend entry are hidden in print.
 
 ## PNG export
 
-`DiaryToolbar` calls `exportPng()` from `src/Utils/PngExport.js`, which renders the `#capture-area` element (board or day view plus legend, wrapped in `App.vue`) with `html-to-image` at 2x. While rendering, `<html>` gets the `is-capturing` class: `main.css` then disables the dark palette, fixes the month board at 1400px, and removes scrolling, sticky columns, and the hover highlight. The class is removed afterwards.
+`DiaryToolbar` calls `exportPng()` from `src/Utils/PngExport.js`, which renders the `#capture-area` element (board or day view plus legend, wrapped in `App.vue`) with `html-to-image` at 2x. While rendering, `<html>` gets the `is-capturing` class: `main.css` then disables the dark palette, fixes the month board at 1400px, and removes scrolling, sticky columns, the hover highlight, and the current-time highlight with its legend entry. The class is removed afterwards.
 
 ## Class diagram
 
@@ -125,12 +126,14 @@ classDiagram
     class DayRow {
         +day
         +isToday
+        +currentSlotIndex
     }
     class SlotCell {
         +day
         +slot
         +state
         +icons
+        +current
     }
     class DiaryLegend {
         +t(key)

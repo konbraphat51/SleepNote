@@ -14,6 +14,8 @@ export default {
     // Mood score (1–10) written in this slot, or null.
     mood: { type: Number, default: null },
     highlight: { type: Boolean, default: false },
+    // True when this slot contains the current local time.
+    current: { type: Boolean, default: false },
   },
   setup(props) {
     const fillClass = computed(() =>
@@ -32,10 +34,14 @@ export default {
 <template>
   <div
     class="slot-cell"
-    :class="[fillClass, { 'slot-cell--hour': isHourBoundary, 'slot-cell--highlight': highlight }]"
+    :class="[
+      fillClass,
+      { 'slot-cell--hour': isHourBoundary, 'slot-cell--highlight': highlight, 'slot-cell--now': current },
+    ]"
     :data-day="day"
     :data-slot="slot"
   >
+    <span v-if="current" class="slot-cell__now" aria-hidden="true"></span>
     <span v-if="mood !== null" class="slot-cell__mood">{{ mood }}</span>
     <svg v-if="hasMedication" class="slot-cell__icon" viewBox="0 0 24 24" aria-hidden="true">
       <rect x="2" y="9" width="20" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
