@@ -447,7 +447,8 @@ button {
   position: static;
 }
 
-.is-capturing .slot-cell--highlight::after {
+.is-capturing .slot-cell--highlight::after,
+.is-capturing .slot-cell__now {
   display: none;
 }
 
@@ -487,7 +488,8 @@ button {
     height: 20px;
   }
 
-  .slot-cell--highlight::after {
+  .slot-cell--highlight::after,
+  .slot-cell__now {
     display: none;
   }
 }
