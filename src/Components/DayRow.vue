@@ -5,7 +5,8 @@ import { computed } from 'vue'
 import { useDiaryStore } from '../Composables/DiaryStore.js'
 import { useI18n } from '../I18n/useI18n.js'
 import { SlotsPerDay } from '../Constants/DiaryConstants.js'
-import { getWeekday, formatDuration } from '../Utils/TimeUtil.js'
+import { getWeekday, formatDuration, getSlotIndexAt, isSameDay } from '../Utils/TimeUtil.js'
+import { useCurrentTime } from '../Composables/CurrentTime.js'
 import SlotCell from './SlotCell.vue'
 
 export default {
@@ -35,14 +36,12 @@ export default {
       t('weekdaysShort')[getWeekday(state.viewYear, state.viewMonth, props.day)],
     )
 
-    const isToday = computed(() => {
-      const now = new Date()
-      return (
-        state.viewYear === now.getFullYear() &&
-        state.viewMonth === now.getMonth() &&
-        props.day === now.getDate()
-      )
-    })
+    const now = useCurrentTime()
+
+    const isToday = computed(() => isSameDay(state.viewYear, state.viewMonth, props.day, now.value))
+
+    // Slot containing the current time; only meaningful on today's row.
+    const currentSlotIndex = computed(() => getSlotIndexAt(now.value))
 
     const isHoverRow = computed(() => props.hoverDay === props.day)
 
@@ -62,6 +61,7 @@ export default {
       slotIndices,
       weekdayShort,
       isToday,
+      currentSlotIndex,
       isHoverRow,
       sleepTotal,
       openDayView,
@@ -91,6 +91,7 @@ export default {
       :icons="getIconsAt(state.viewYear, state.viewMonth, day, slotIndex)"
       :mood="getMoodAt(state.viewYear, state.viewMonth, day, slotIndex)"
       :highlight="isHoverRow || slotIndex === hoverSlot"
+      :current="isToday && slotIndex === currentSlotIndex"
     />
     <input
       class="day-row__note"

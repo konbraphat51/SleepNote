@@ -43,6 +43,7 @@ button {
   --color-accent: #2563eb;
   --color-accent-soft: #eff6ff;
   --color-highlight: rgba(59, 130, 246, 0.16);
+  --color-now-slot: rgba(250, 204, 21, 0.45);
   --color-today: #fef3c7;
   --color-notice-bg: #ecfdf5;
   --color-notice-text: #047857;
@@ -92,6 +93,7 @@ button {
     --color-accent: #60a5fa;
     --color-accent-soft: #1e3a5f;
     --color-highlight: rgba(96, 165, 250, 0.22);
+    --color-now-slot: rgba(250, 204, 21, 0.35);
     --color-today: #78350f;
     --color-notice-bg: #052e24;
     --color-notice-text: #6ee7b7;
@@ -320,6 +322,20 @@ button {
   inset: 0;
   background: var(--color-highlight);
   pointer-events: none;
+}
+
+/* Current time: a yellow overlay on the slot that contains now. Kept in its own element so fill pseudo-elements stay free. */
+.slot-cell__now {
+  position: absolute;
+  inset: 0;
+  background: var(--color-now-slot);
+  pointer-events: none;
+}
+
+/* Icons are not positioned, so lift them above the overlay to keep them crisp. */
+.slot-cell--now .slot-cell__icon {
+  position: relative;
+  z-index: 1;
 }
 
 .slot-cell__mood {
